@@ -1,0 +1,137 @@
+{
+  "pieces": {
+    "face": {
+      "size_mm": [
+        118.0,
+        92.171,
+        2.4
+      ],
+      "volume_mm3": 24543.8,
+      "solid_g": 31.2,
+      "triangles": 35902,
+      "watertight": true,
+      "bodies": 1,
+      "fits_bed": true,
+      "bed_contact_mm2": 9512.6,
+      "overhang_mm2": 0.0,
+      "ceiling_mm2": 952.0,
+      "thin_mm2": 98.2,
+      "min_wall_mm": 0.009,
+      "warnings": [
+        "952 mm2 of overhang/ceiling (red in preview); reorient, chamfer, or plan supports",
+        "98 mm2 thinner than 0.8 mm (orange in preview)"
+      ]
+    },
+    "face_black": {
+      "size_mm": [
+        101.296,
+        42.269,
+        0.6
+      ],
+      "volume_mm3": 403.9,
+      "solid_g": 0.5,
+      "triangles": 35922,
+      "watertight": true,
+      "bodies": 37,
+      "fits_bed": true,
+      "bed_contact_mm2": 673.2,
+      "overhang_mm2": 0.0,
+      "ceiling_mm2": 0.0,
+      "thin_mm2": 1478.9,
+      "min_wall_mm": 0.009,
+      "warnings": [
+        "37 separate bodies; return them as named pieces or join them",
+        "1479 mm2 thinner than 0.8 mm (orange in preview)"
+      ]
+    },
+    "face_red": {
+      "size_mm": [
+        22.394,
+        15.949,
+        0.6
+      ],
+      "volume_mm3": 57.6,
+      "solid_g": 0.1,
+      "triangles": 200,
+      "watertight": true,
+      "bodies": 1,
+      "fits_bed": true,
+      "bed_contact_mm2": 95.9,
+      "overhang_mm2": 0.0,
+      "ceiling_mm2": 0.0,
+      "thin_mm2": 191.9,
+      "min_wall_mm": 0.6,
+      "warnings": [
+        "192 mm2 thinner than 0.8 mm (orange in preview)"
+      ]
+    },
+    "face_green": {
+      "size_mm": [
+        33.409,
+        36.584,
+        0.6
+      ],
+      "volume_mm3": 109.8,
+      "solid_g": 0.1,
+      "triangles": 480,
+      "watertight": true,
+      "bodies": 1,
+      "fits_bed": true,
+      "bed_contact_mm2": 182.9,
+      "overhang_mm2": 0.0,
+      "ceiling_mm2": 0.0,
+      "thin_mm2": 368.3,
+      "min_wall_mm": 0.174,
+      "warnings": [
+        "368 mm2 thinner than 0.8 mm (orange in preview)"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "check": "face.size_x",
+      "expected": 118.0,
+      "measured": 118.0,
+      "source": "mesh",
+      "ok": true
+    },
+    {
+      "check": "face.size_y",
+      "expected": 92.171,
+      "measured": 92.171,
+      "source": "mesh",
+      "ok": true
+    },
+    {
+      "check": "face.size_z",
+      "expected": 2.4,
+      "measured": 2.4,
+      "source": "mesh",
+      "ok": true
+    },
+    {
+      "check": "notch_w",
+      "expected": 13.2,
+      "measured": 13.2,
+      "source": "script",
+      "ok": true
+    }
+  ],
+  "bambu": {
+    "project": "whoville-small-face/p2s.3mf",
+    "machine": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "filament": "Bambu PETG Basic @BBL P2S 0.4 nozzle",
+    "plate": "Textured PEI Plate",
+    "sliced": "whoville-small-face/p2s.gcode.3mf",
+    "plates": [
+      {
+        "plate": 1,
+        "layers": 12,
+        "max_z_mm": 2.4,
+        "time": "43m 40s",
+        "filament_g": "24.02"
+      }
+    ]
+  }
+}
