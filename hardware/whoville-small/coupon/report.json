@@ -1,0 +1,82 @@
+{
+  "pieces": {
+    "mount": {
+      "size_mm": [
+        28.0,
+        41.7,
+        25.7
+      ],
+      "volume_mm3": 6123.0,
+      "solid_g": 7.8,
+      "triangles": 612,
+      "watertight": true,
+      "bodies": 1,
+      "fits_bed": true,
+      "bed_contact_mm2": 1167.6,
+      "overhang_mm2": 0.0,
+      "ceiling_mm2": 150.9,
+      "thin_mm2": 0.0,
+      "min_wall_mm": 1.051,
+      "warnings": [
+        "151 mm2 of overhang/ceiling (red in preview); reorient, chamfer, or plan supports"
+      ]
+    },
+    "needle_hub": {
+      "size_mm": [
+        16.0,
+        40.0,
+        4.1
+      ],
+      "volume_mm3": 957.2,
+      "solid_g": 1.2,
+      "triangles": 1076,
+      "watertight": true,
+      "bodies": 1,
+      "fits_bed": true,
+      "bed_contact_mm2": 213.5,
+      "overhang_mm2": 0.0,
+      "ceiling_mm2": 97.7,
+      "thin_mm2": 0.0,
+      "min_wall_mm": 1.0,
+      "warnings": [
+        "98 mm2 of overhang/ceiling (red in preview); reorient, chamfer, or plan supports"
+      ]
+    },
+    "face_notch": {
+      "size_mm": [
+        36.0,
+        42.0,
+        2.4
+      ],
+      "volume_mm3": 2641.2,
+      "solid_g": 3.4,
+      "triangles": 152,
+      "watertight": true,
+      "bodies": 1,
+      "fits_bed": true,
+      "bed_contact_mm2": 1100.5,
+      "overhang_mm2": 0.0,
+      "ceiling_mm2": 0.0,
+      "thin_mm2": 0.0,
+      "min_wall_mm": 2.4,
+      "warnings": []
+    }
+  },
+  "bambu": {
+    "project": "whoville-small/coupon/p2s.3mf",
+    "machine": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "filament": "Bambu PETG Basic @BBL P2S 0.4 nozzle",
+    "plate": "Textured PEI Plate",
+    "sliced": "whoville-small/coupon/p2s.gcode.3mf",
+    "plates": [
+      {
+        "plate": 1,
+        "layers": 129,
+        "max_z_mm": 25.8,
+        "time": "36m 50s",
+        "filament_g": "9.23"
+      }
+    ]
+  }
+}
