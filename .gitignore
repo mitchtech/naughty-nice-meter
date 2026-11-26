@@ -1,0 +1,21 @@
+# OS and editor
+.DS_Store
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# ESPHome build output and local secrets
+.esphome/
+secrets.yaml
+
+# Sliced, printer-specific files and large CAD exports; STEP files ship as release assets
+*.gcode.3mf
+hardware/**/step/
+
+# Generated listing bundles and local tooling output
+publish/out/
+.playwright-mcp/
+node_modules/
