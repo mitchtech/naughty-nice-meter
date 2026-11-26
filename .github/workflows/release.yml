@@ -1,0 +1,78 @@
+name: Release
+
+# Runs when a GitHub release is published (tag vX.Y.Z). Builds the firmware from that tag,
+# attaches it to the release, and deploys the site with the new firmware for the browser
+# installer and the update entity.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  firmware:
+    name: Build firmware
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.build.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Check the version matches the tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          kit=$(sed -n 's/^    version: "\(.*\)"$/\1/p' firmware/nice-o-meter.yaml)
+          core=$(sed -n 's/^  nice_web_source: github:\/\/mitchtech\/naughty-nice-meter@v\(.*\)$/\1/p' firmware/core.yaml)
+          echo "tag $TAG, kit $kit, core $core"
+          [ "$TAG" = "v$kit" ] && [ "$TAG" = "v$core" ]
+      - uses: esphome/build-action@v8.1.0
+        id: build
+        with:
+          yaml-file: firmware/nice-o-meter.yaml
+          version: 2026.10.2
+          complete-manifest: true
+          release-summary: ${{ github.event.release.name }}
+          release-url: ${{ github.event.release.html_url }}
+          substitutions: |
+            nice_web_source=../components
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          DIR: ${{ steps.build.outputs.name }}
+        run: |
+          (cd "$DIR" && zip -r ../firmware.zip .)
+          gh release upload "$TAG" firmware.zip "$DIR"/*.bin --clobber
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: firmware
+          path: ${{ steps.build.outputs.name }}
+
+  pages:
+    name: Deploy site
+    needs: firmware
+    # GitHub Pages is not available for this repository while it is private.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: firmware
+          path: firmware-build
+      - run: python3 tools/build_site.py --firmware firmware-build
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5.0.1

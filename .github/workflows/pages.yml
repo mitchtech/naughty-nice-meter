@@ -1,0 +1,49 @@
+name: Site
+
+# Redeploys the site when its content changes, reusing the firmware from the latest release.
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - docs/images/**
+      - docs/diagrams/**
+      - components/nice_web/index.html
+      - tools/build_site.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # GitHub Pages is not available for this repository while it is private.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Firmware from the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release download --pattern firmware.zip --dir firmware-zip 2>/dev/null; then
+            mkdir firmware-build && unzip -q firmware-zip/firmware.zip -d firmware-build
+            echo "FIRMWARE=--firmware firmware-build" >> "$GITHUB_ENV"
+          else
+            echo "No release with firmware yet; the install button will wait for one."
+          fi
+      - run: python3 tools/build_site.py $FIRMWARE
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5.0.1

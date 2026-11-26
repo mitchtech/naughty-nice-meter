@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whoville Naughty-or-Nice Meter</title>
+<meta name="description" content="A Grinch-inspired, 3D-printed naughty-or-nice gauge with an ESP32, its own web page, and Home Assistant support. Print it, flash it from your browser, and set the needle.">
+<meta property="og:title" content="Whoville Naughty-or-Nice Meter">
+<meta property="og:description" content="A 3D-printed naughty-or-nice gauge with an ESP32, its own web page, and Home Assistant support.">
+<meta property="og:image" content="https://mitchtech.github.io/naughty-nice-meter/assets/images/render-square.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 24a12 12 0 0 1 24 0' fill='none' stroke='%232e7d32' stroke-width='5'/%3E%3Cpath d='M16 24l7-10' stroke='%23c62828' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="https://unpkg.com/esp-web-tools@10.4.0/dist/web/install-button.js?module"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#">Nice-O-Meter</a>
+  <nav>
+    <a href="#demo">Demo</a>
+    <a href="#print">Print</a>
+    <a href="#build">Build</a>
+    <a href="#flash">Flash</a>
+    <a href="#ha">Home Assistant</a>
+    <a href="https://github.com/mitchtech/naughty-nice-meter">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">A Grinch-inspired desk gauge</p>
+      <h1>Whoville Naughty-or-Nice Meter</h1>
+      <p class="lede">A 3D-printed storybook house with a candy-stripe bezel and a snowy crooked roof. Inside,
+        a servo swings a heart-tipped needle from <b>COAL</b> to <b>SUPER NICE</b>, driven by an ESP32 with its own web
+        page, and by Home Assistant if you have it.</p>
+      <div class="cta">
+        <a class="btn primary" href="#flash">Install the firmware</a>
+        <a class="btn" href="#print">Get the print files</a>
+      </div>
+      <ul class="facts">
+        <li><b>~8 h</b> print, 5 AMS plates</li>
+        <li><b>No soldering</b></li>
+        <li><b>Works with or without</b> Home Assistant</li>
+      </ul>
+    </div>
+    <figure class="hero-art">
+      <img src="assets/images/render-three-quarter.png" alt="Rendered Nice-O-Meter: a green storybook house with a red snowy roof, candy-stripe bezel, and the needle pointing at Super Nice" width="1600" height="1200">
+    </figure>
+  </section>
+
+  <section id="demo" class="band">
+    <div class="wrap">
+      <h2>Try the gauge's web page</h2>
+      <p>This is the page the Nice-O-Meter serves itself, running here with a pretend gauge. Nudge it, pick a zone, open Settings.
+        On the real thing, changes need your PIN.</p>
+      <div class="demo-frame">
+        <iframe src="demo/" title="Nice-O-Meter web page demo"></iframe>
+      </div>
+      <p class="small"><a href="demo/">Open the demo full screen</a> · <a href="demo/view/">Display view</a></p>
+    </div>
+  </section>
+
+  <section class="wrap features">
+    <article>
+      <h3>Its own web page</h3>
+      <p>Gauge, Naughtier and Nicer buttons, a slider, zone buttons, a 7-day chart, and a logbook, at
+        <code>nice-o-meter.local</code>. No app, no cloud.</p>
+    </article>
+    <article>
+      <h3>A PIN for changes</h3>
+      <p>Anyone at home can look; only you can move the needle. Forgot it? Hold the board's BOOT button for 5 seconds.</p>
+    </article>
+    <article>
+      <h3>Glows by zone</h3>
+      <p>A status LED behind the lens shows the zone color, and goes dark during the night hours you choose.</p>
+    </article>
+    <article>
+      <h3>Home Assistant ready</h3>
+      <p>Discovered automatically. A package and dashboard add charts, nudge counts, automations, and firmware updates.</p>
+    </article>
+  </section>
+
+  <section id="print" class="band">
+    <div class="wrap split">
+      <div>
+        <h2>Print it</h2>
+        <p>Five plates on a 4-color AMS printer, about 8 hours and 285 g of PETG. Or print the single-color STLs on any printer.</p>
+        <table>
+          <thead><tr><th>Plate</th><th>Pieces</th><th>Time</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Housing: green, candy stripes, LED lens</td><td>2h13m</td></tr>
+            <tr><td>2</td><td>Dial face: white, black, red, green</td><td>0h57m</td></tr>
+            <tr><td>3</td><td>Roof and needle: red</td><td>1h18m</td></tr>
+            <tr><td>4</td><td>Back panel: green</td><td>1h04m</td></tr>
+            <tr><td>5</td><td>Stand, snow cap, spire: white</td><td>2h40m</td></tr>
+          </tbody>
+        </table>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/mitchtech/naughty-nice-meter/raw/main/hardware/whoville-small-multicolor/p2s.3mf">Multicolor project (.3mf)</a>
+          <a class="btn" href="https://github.com/mitchtech/naughty-nice-meter/releases/latest">STL and STEP downloads</a>
+        </div>
+        <p class="small">Print the test coupon first, then see the <a href="https://github.com/mitchtech/naughty-nice-meter/blob/main/docs/printing.md">printing guide</a>.</p>
+      </div>
+      <figure><img src="assets/images/render-front.png" alt="Front view of the Nice-O-Meter in its snowdrift stand" width="1600" height="1200"></figure>
+    </div>
+  </section>
+
+  <section id="build" class="wrap split">
+    <figure class="wiring"><img src="assets/diagrams/wiring.svg" alt="Wiring: servo signal to GPIO13, + to 3V3, - to GND; LED + to GPIO25, data to GPIO26, - to GPIO27" width="760" height="600"></figure>
+    <div>
+      <h2>Build it</h2>
+      <ul class="bom">
+        <li>ESP32 dev board, 38-pin DevKitC layout</li>
+        <li>Turnigy TG9e (SG90-class) micro servo</li>
+        <li>WS2812 single-LED breakout with a 3-pin plug</li>
+        <li>4 M3 x 8 mm screws and 4 M3 heat-set inserts</li>
+        <li>USB cable and a 5 V, 1 A supply</li>
+      </ul>
+      <p>Everything plugs onto the header pins. The LED's plug sits on GPIO25, 26, and 27, which the firmware turns into its
+        power, data, and ground.</p>
+      <p class="small"><a href="https://github.com/mitchtech/naughty-nice-meter/blob/main/docs/assembly.md">Assembly</a> ·
+        <a href="https://github.com/mitchtech/naughty-nice-meter/blob/main/docs/wiring.md">Wiring</a> ·
+        <a href="https://github.com/mitchtech/naughty-nice-meter/blob/main/docs/calibration.md">Calibration</a></p>
+    </div>
+  </section>
+
+  <section id="flash" class="band flash">
+    <div class="wrap">
+      <h2>Flash it from your browser</h2>
+      <ol class="steps">
+        <li>Plug the ESP32 into this computer with a USB <b>data</b> cable.</li>
+        <li>Click <b>Install</b> and choose the board's serial port.</li>
+        <li>When it finishes, enter your Wi-Fi network and password.</li>
+        <li>Open <code>http://nice-o-meter.local/</code> and choose a PIN.</li>
+      </ol>
+      <div class="install">
+      <esp-web-install-button manifest="firmware/manifest.json">
+        <button slot="activate" class="btn primary big">Install the Nice-O-Meter firmware</button>
+        <span slot="unsupported" class="note">Your browser can't flash over USB. Use Chrome or Edge on a computer.</span>
+        <span slot="not-allowed" class="note">Flashing needs this page over HTTPS.</span>
+      </esp-web-install-button>
+      </div>
+      <p class="small">Prefer ESPHome? <a href="https://github.com/mitchtech/naughty-nice-meter/blob/main/docs/firmware.md">Build it yourself</a> or adopt it from the ESPHome dashboard.</p>
+    </div>
+  </section>
+
+  <section id="ha" class="wrap split">
+    <div>
+      <h2>Home Assistant</h2>
+      <p>The gauge shows up under Devices &amp; services on its own. Every control becomes an entity: nudge it from an
+        automation when the toys are put away, or by voice.</p>
+      <p>The optional package and dashboard add a 24-hour and 7-day history, a season chart, time spent in each zone,
+        nudge counts, and a logbook.</p>
+      <p class="small"><a href="https://github.com/mitchtech/naughty-nice-meter/blob/main/docs/home-assistant.md">Home Assistant guide</a> ·
+        <a href="https://github.com/mitchtech/naughty-nice-meter/blob/main/docs/web-api.md">Web API</a></p>
+    </div>
+    <figure class="diagram">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture-dark.svg">
+        <img src="assets/diagrams/architecture.svg" alt="Architecture: the browser and Home Assistant both control the gauge on the home network">
+      </picture>
+    </figure>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Unofficial fan project, not affiliated with or endorsed by Dr. Seuss Enterprises.</p>
+    <p>Code: MIT. Models and renders: CC BY-NC-SA 4.0. Dial lettering: the Grinched font by Sharkshock (not included).</p>
+    <p><a href="https://github.com/mitchtech/naughty-nice-meter">Source on GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>
