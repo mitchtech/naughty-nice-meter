@@ -32,6 +32,7 @@ Printables, MakerWorld, and Thingiverse. `CLAUDE.md` is a link to this file.
 | Regenerate diagrams | `tools/render_diagrams.sh` (needs `mmdc`) |
 | Rebuild print files | `GRINCHED_FONT=... hardware/build.sh` (needs uv and Bambu Studio) |
 | Lint | `yamllint --strict -c .yamllint.yaml .` and `shellcheck hardware/build.sh` |
+| Listing bundles | `publish/listing.yaml` is the source for Printables, MakerWorld, and Thingiverse; the author builds bundles from it with the maker-publish tool into `publish/out/` (gitignored) |
 
 CI (`.github/workflows/ci.yml`) compiles the kit with ESPHome 2026.10.2 and runs both linters.
 
