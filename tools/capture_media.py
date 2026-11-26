@@ -67,6 +67,12 @@ def main():
             page.screenshot(path=OUT / "web-ui-phone.png")
             page.close()
 
+            # Wiring diagram as PNG, for listing sites that take no SVG.
+            page = browser.new_page(viewport={"width": 760, "height": 600}, device_scale_factor=2)
+            page.goto(BASE + "/repo/docs/diagrams/wiring.svg")
+            page.screenshot(path=OUT / "wiring.png")
+            page.close()
+
             page = browser.new_page(viewport={"width": 1280, "height": 720})
             page.goto(BASE + "/view")
             page.wait_for_timeout(1500)
@@ -81,13 +87,13 @@ def main():
                     page.evaluate("n => render(Object.assign({}, state, {n}))", n)
                     card.screenshot(path=f"{tmp}/f{i:03d}.png")
                 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "8", "-i", f"{tmp}/f%03d.png",
-                                "-vf", ("scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];"
+                                "-vf", ("scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];"
                                         "[b][p]paletteuse=dither=bayer:bayer_scale=4"),
                                 "-loop", "0", str(OUT / "needle-sweep.gif")], check=True)
             browser.close()
     finally:
         mock.terminate()
-    for f in ("web-ui-desktop.png", "web-ui-phone.png", "web-ui-view.png", "needle-sweep.gif"):
+    for f in ("web-ui-desktop.png", "web-ui-phone.png", "web-ui-view.png", "wiring.png", "needle-sweep.gif"):
         print(f"{f}: {(OUT / f).stat().st_size // 1024} KB")
 
 
