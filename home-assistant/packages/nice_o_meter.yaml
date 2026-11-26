@@ -1,0 +1,124 @@
+# Nice-O-Meter Home Assistant package.
+#
+# Adds what the stand-alone dashboard (../dashboards/nice-o-meter.yaml) needs beyond the entities
+# the gauge itself provides through ESPHome:
+#   script.nice_o_meter_nudge                 +/- steps, clamped to -10..10 (buttons, voice, automations)
+#   counter.nice_o_meter_{nicer,naughtier}_nudges   season tallies of nudges that changed the value
+#   sensor.nice_o_meter_niceness_score        niceness with a state_class, for long-term statistics
+#   sensor.nice_o_meter_<zone>_hours_7d       hours in each zone over the last 7 days
+#
+# Install: enable packages in configuration.yaml if you have not already
+#   homeassistant:
+#     packages: !include_dir_named packages
+# then copy this file into that packages folder and restart Home Assistant.
+#
+# Entity IDs assume the gauge was added with its default name, so its entities are
+# number.nice_o_meter_niceness, select.nice_o_meter_zone, and so on.
+
+script:
+  nice_o_meter_nudge:
+    alias: Nice-O-Meter - Nudge
+    icon: mdi:gauge
+    mode: queued
+    fields:
+      delta:
+        name: Steps
+        description: How far to move the needle, for example 1 (nicer) or -1 (naughtier).
+        required: true
+        selector:
+          number:
+            min: -10
+            max: 10
+            step: 1
+    sequence:
+      - condition: template
+        value_template: "{{ states('number.nice_o_meter_niceness') | is_number }}"
+      - variables:
+          before: "{{ states('number.nice_o_meter_niceness') | float }}"
+          target: "{{ [-10, [10, states('number.nice_o_meter_niceness') | float + delta | float] | min] | max }}"
+      - action: number.set_value
+        target:
+          entity_id: number.nice_o_meter_niceness
+        data:
+          value: "{{ target }}"
+      - wait_template: "{{ states('number.nice_o_meter_niceness') | float(0) == target | float }}"
+        timeout: 2
+      # Season tally; a nudge clamped at either end does not count.
+      - if:
+          - condition: template
+            value_template: "{{ target | float != before | float }}"
+        then:
+          - action: counter.increment
+            target:
+              entity_id: "counter.nice_o_meter_{{ 'nicer' if target | float > before | float else 'naughtier' }}_nudges"
+
+counter:
+  # Reset from the dashboard's Setup view at the start of a season.
+  nice_o_meter_nicer_nudges:
+    name: Nice-O-Meter Nicer Nudges
+    icon: mdi:emoticon-happy-outline
+    step: 1
+  nice_o_meter_naughtier_nudges:
+    name: Nice-O-Meter Naughtier Nudges
+    icon: mdi:emoticon-devil-outline
+    step: 1
+
+template:
+  - sensor:
+      # ESPHome number entities record no long-term statistics; this mirror does, so the season
+      # chart outlasts the recorder's history window.
+      - name: Nice-O-Meter Niceness Score
+        unique_id: nice_o_meter_niceness_score
+        default_entity_id: sensor.nice_o_meter_niceness_score
+        icon: mdi:gauge
+        state_class: measurement
+        state: "{{ states('number.nice_o_meter_niceness') | float(0) }}"
+        availability: "{{ states('number.nice_o_meter_niceness') | is_number }}"
+
+sensor:
+  # Hours the gauge spent in each zone over the last 7 days.
+  - platform: history_stats
+    name: Nice-O-Meter Coal Hours 7d
+    unique_id: nice_o_meter_coal_hours_7d
+    entity_id: select.nice_o_meter_zone
+    state: Coal
+    type: time
+    end: '{{ now() }}'
+    duration:
+      days: 7
+  - platform: history_stats
+    name: Nice-O-Meter Naughty Hours 7d
+    unique_id: nice_o_meter_naughty_hours_7d
+    entity_id: select.nice_o_meter_zone
+    state: Naughty
+    type: time
+    end: '{{ now() }}'
+    duration:
+      days: 7
+  - platform: history_stats
+    name: Nice-O-Meter OK Hours 7d
+    unique_id: nice_o_meter_ok_hours_7d
+    entity_id: select.nice_o_meter_zone
+    state: OK
+    type: time
+    end: '{{ now() }}'
+    duration:
+      days: 7
+  - platform: history_stats
+    name: Nice-O-Meter Nice Hours 7d
+    unique_id: nice_o_meter_nice_hours_7d
+    entity_id: select.nice_o_meter_zone
+    state: Nice
+    type: time
+    end: '{{ now() }}'
+    duration:
+      days: 7
+  - platform: history_stats
+    name: Nice-O-Meter Super Nice Hours 7d
+    unique_id: nice_o_meter_super_nice_hours_7d
+    entity_id: select.nice_o_meter_zone
+    state: Super Nice
+    type: time
+    end: '{{ now() }}'
+    duration:
+      days: 7

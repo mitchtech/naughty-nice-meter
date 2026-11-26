@@ -1,0 +1,385 @@
+# Nice-O-Meter: stand-alone Home Assistant dashboard for the naughty-or-nice gauge.
+# Needs the package in ../packages/nice_o_meter.yaml, and these custom cards from HACS:
+# apexcharts-card. Everything else is built in.
+#
+# Add it under Settings > Dashboards > Add dashboard > New dashboard from scratch, then open
+# it, choose Edit > Raw configuration editor, and paste this file. Or register it as a YAML
+# dashboard in configuration.yaml.
+#
+# To keep the Adjust controls and the Setup view to certain people, uncomment the
+# visibility blocks below and list their user IDs (Settings > People > Users, then the ID in the
+# page address).
+title: Nice-O-Meter
+views:
+- title: Gauge
+  path: gauge
+  icon: mdi:gauge
+  type: sections
+  max_columns: 4
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Naughty or Nice?
+      heading_style: title
+      icon: mdi:pine-tree
+    - type: gauge
+      entity: number.nice_o_meter_niceness
+      name: Niceness
+      min: -10
+      max: 10
+      needle: true
+      grid_options:
+        columns: full
+        rows: 4
+      segments:
+      - from: -10
+        color: '#c62828'
+        label: Coal
+      - from: -6
+        color: '#ef6c00'
+        label: Naughty
+      - from: -2
+        color: '#f9c74f'
+        label: OK
+      - from: 2
+        color: '#7cb342'
+        label: Nice
+      - from: 6
+        color: '#2e7d32'
+        label: Super Nice
+    - type: markdown
+      text_only: true
+      content: |-
+        {% set n = states('number.nice_o_meter_niceness') %}
+        {% if n | is_number %}
+        {% set n = n | float %}
+        {% set z = states('select.nice_o_meter_zone') %}
+        {% set lines = {
+          'Coal': 'Headed for the coal bin. There is still time to turn it around.',
+          'Naughty': 'Leaning naughty. A few good deeds would help.',
+          'OK': 'Right on the fence. Santa is watching closely.',
+          'Nice': 'Solidly nice. Keep it up.',
+          'Super Nice': 'Top of the list. Santa is impressed.'} %}
+        ## {{ z }} ({{ '%+d' % n if n != 0 else '0' }})
+        {{ lines.get(z, '') }}
+        {% else %}
+        ## Offline
+        The Nice-O-Meter is not connected right now.
+        {% endif %}
+        {% set today = now().date() %}
+        {% set xmas = today.replace(month=12, day=25) %}
+        {% if today > xmas %}{% set xmas = xmas.replace(year=today.year + 1) %}{% endif %}
+        {% set days = (xmas - today).days %}
+
+        {{ 'Merry Christmas!' if days == 0 else days ~ (' day' if days == 1 else ' days') ~ ' until Christmas.' }}
+    - type: tile
+      entity: select.nice_o_meter_zone
+      name: Zone
+      icon: mdi:pine-tree
+      tap_action:
+        action: none
+      icon_tap_action:
+        action: none
+  # Controls. To show them only to some users:
+  #   visibility:
+  #   - condition: user
+  #     users:
+  #     - <user id>
+  - type: grid
+    cards:
+    - type: heading
+      heading: Adjust
+      heading_style: title
+      icon: mdi:tune-variant
+    - type: horizontal-stack
+      cards:
+      - type: button
+        name: Naughtier -1
+        icon: mdi:emoticon-devil-outline
+        tap_action:
+          action: perform-action
+          perform_action: script.nice_o_meter_nudge
+          data:
+            delta: -1
+      - type: button
+        name: Nicer +1
+        icon: mdi:emoticon-happy-outline
+        tap_action:
+          action: perform-action
+          perform_action: script.nice_o_meter_nudge
+          data:
+            delta: 1
+    - type: tile
+      entity: number.nice_o_meter_niceness
+      name: Niceness
+      icon: mdi:gauge
+      features_position: bottom
+      features:
+      - type: numeric-input
+        style: slider
+    - type: tile
+      entity: select.nice_o_meter_zone
+      name: Jump to zone
+      icon: mdi:pine-tree
+      features_position: bottom
+      features:
+      - type: select-options
+  - type: grid
+    cards:
+    - type: heading
+      heading: Trends
+      heading_style: title
+      icon: mdi:chart-line
+    - type: custom:apexcharts-card
+      header:
+        show: true
+        title: Niceness (24 hours)
+      graph_span: 24h
+      experimental:
+        color_threshold: true
+      yaxis:
+      - min: -10
+        max: 10
+        decimals: 0
+      series:
+      - &niceness_series
+        entity: number.nice_o_meter_niceness
+        name: Niceness
+        type: line
+        curve: stepline
+        stroke_width: 2
+        extend_to: now
+        color_threshold:
+        - value: -10
+          color: '#c62828'
+        - value: -6
+          color: '#ef6c00'
+        - value: -2
+          color: '#f9c74f'
+        - value: 2.5
+          color: '#7cb342'
+        - value: 6.5
+          color: '#2e7d32'
+    - type: custom:apexcharts-card
+      header:
+        show: true
+        title: Niceness (7 days)
+      graph_span: 7d
+      experimental:
+        color_threshold: true
+      yaxis:
+      - min: -10
+        max: 10
+        decimals: 0
+      series:
+      - *niceness_series
+    - type: history-graph
+      title: Zone timeline (24 hours)
+      hours_to_show: 24
+      entities:
+      - entity: select.nice_o_meter_zone
+        name: Zone
+    # Long-term statistics start when the score sensor is first recorded, so this fills in
+    # day by day through the season.
+    - type: statistics-graph
+      title: Season (daily low, average, high)
+      entities:
+      - entity: sensor.nice_o_meter_niceness_score
+        name: Niceness
+      stat_types:
+      - min
+      - mean
+      - max
+      period: day
+      days_to_show: 45
+      chart_type: line
+      hide_legend: false
+  - type: grid
+    cards:
+    - type: heading
+      heading: Scoreboard
+      heading_style: title
+      icon: mdi:trophy-outline
+    - type: custom:apexcharts-card
+      chart_type: donut
+      header:
+        show: true
+        title: Time in each zone (7 days)
+      apex_config:
+        legend:
+          position: bottom
+      series:
+      - entity: sensor.nice_o_meter_coal_hours_7d
+        name: Coal
+        color: '#c62828'
+        float_precision: 1
+      - entity: sensor.nice_o_meter_naughty_hours_7d
+        name: Naughty
+        color: '#ef6c00'
+        float_precision: 1
+      - entity: sensor.nice_o_meter_ok_hours_7d
+        name: OK
+        color: '#f9c74f'
+        float_precision: 1
+      - entity: sensor.nice_o_meter_nice_hours_7d
+        name: Nice
+        color: '#7cb342'
+        float_precision: 1
+      - entity: sensor.nice_o_meter_super_nice_hours_7d
+        name: Super Nice
+        color: '#2e7d32'
+        float_precision: 1
+    - type: horizontal-stack
+      cards:
+      - type: statistic
+        entity: sensor.nice_o_meter_niceness_score
+        name: 7-day high
+        icon: mdi:arrow-up-bold
+        stat_type: max
+        period:
+          rolling_window:
+            duration:
+              days: 7
+      - type: statistic
+        entity: sensor.nice_o_meter_niceness_score
+        name: 7-day low
+        icon: mdi:arrow-down-bold
+        stat_type: min
+        period:
+          rolling_window:
+            duration:
+              days: 7
+    - type: tile
+      entity: counter.nice_o_meter_nicer_nudges
+      name: Nicer nudges this season
+      tap_action:
+        action: none
+      icon_tap_action:
+        action: none
+    - type: tile
+      entity: counter.nice_o_meter_naughtier_nudges
+      name: Naughtier nudges this season
+      tap_action:
+        action: none
+      icon_tap_action:
+        action: none
+  - type: grid
+    cards:
+    - type: heading
+      heading: Logbook
+      heading_style: title
+      icon: mdi:book-open-variant
+    - type: logbook
+      hours_to_show: 168
+      grid_options:
+        columns: full
+        rows: 8
+      target:
+        entity_id:
+        - number.nice_o_meter_niceness
+        - select.nice_o_meter_zone
+
+- title: Setup
+  path: setup
+  icon: mdi:wrench
+  type: sections
+  max_columns: 3
+  # To show this view only to some users:
+  #   visible:
+  #   - user: <user id>
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Calibration
+      heading_style: title
+      icon: mdi:tune
+    - type: entities
+      show_header_toggle: false
+      entities:
+      - entity: switch.nice_o_meter_assembly_hold
+        name: Assembly hold
+      - entity: number.nice_o_meter_pulse_at_center
+        name: Pulse at center
+      - entity: number.nice_o_meter_pulse_at_coal_end
+        name: Pulse at Coal end
+      - entity: number.nice_o_meter_pulse_at_super_nice_end
+        name: Pulse at Super Nice end
+    - type: markdown
+      content: Assembly hold parks the servo at mid-travel; press the horn on pointing straight up, then turn it off.
+        Each pulse setting moves the needle live. Approach the dial ends in small steps; the needle clears only to about
+        84 degrees. If the needle runs backward, swap the Coal and Super Nice values.
+  - type: grid
+    cards:
+    - type: heading
+      heading: Device
+      heading_style: title
+      icon: mdi:chip
+    - type: entities
+      show_header_toggle: false
+      entities:
+      - entity: number.nice_o_meter_status_led_brightness
+        name: Status LED brightness
+      - entity: number.nice_o_meter_led_night_start_hour
+        name: LED night starts (hour)
+      - entity: number.nice_o_meter_led_night_end_hour
+        name: LED night ends (hour)
+      - entity: select.nice_o_meter_time_zone
+        name: Time zone
+      - entity: text.nice_o_meter_web_pin
+        name: Web PIN
+      - entity: update.nice_o_meter_firmware_update
+        name: Firmware update
+      - entity: sensor.nice_o_meter_wi_fi_signal
+        name: Wi-Fi signal
+      - entity: sensor.nice_o_meter_uptime
+        name: Uptime
+      - entity: sensor.nice_o_meter_firmware_version
+        name: Firmware
+      - entity: sensor.nice_o_meter_ip_address
+        name: IP address
+      - entity: button.nice_o_meter_restart
+        name: Restart
+    - type: markdown
+      content: The status LED shows the zone color, pulses blue while Wi-Fi or Home Assistant is disconnected, and
+        stays off during the night hours above (set both to the same hour to keep it on). The gauge also has its own
+        web page at [nice-o-meter.local](http://nice-o-meter.local/); the Web PIN guards changes made there.
+    - type: history-graph
+      title: Wi-Fi signal (24 hours)
+      hours_to_show: 24
+      entities:
+      - entity: sensor.nice_o_meter_wi_fi_signal
+        name: Wi-Fi signal
+  - type: grid
+    cards:
+    - type: heading
+      heading: Season
+      heading_style: title
+      icon: mdi:calendar-refresh
+    - type: button
+      name: Reset nudge counts
+      icon: mdi:counter
+      tap_action:
+        action: perform-action
+        perform_action: counter.reset
+        target:
+          entity_id:
+          - counter.nice_o_meter_nicer_nudges
+          - counter.nice_o_meter_naughtier_nudges
+        confirmation:
+          text: Reset both nudge counts to 0 for a new season?
+    - type: logbook
+      title: Setup changes (7 days)
+      hours_to_show: 168
+      target:
+        entity_id:
+        - script.nice_o_meter_nudge
+        - switch.nice_o_meter_assembly_hold
+        - number.nice_o_meter_pulse_at_center
+        - number.nice_o_meter_pulse_at_coal_end
+        - number.nice_o_meter_pulse_at_super_nice_end
+        - number.nice_o_meter_status_led_brightness
+        - button.nice_o_meter_restart
+        - counter.nice_o_meter_nicer_nudges
+        - counter.nice_o_meter_naughtier_nudges
