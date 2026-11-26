@@ -144,13 +144,14 @@ body.view .verdict .msg{font-size:1.3rem}
       </form>
       <p class="note" id="ota-msg">Use the .ota.bin file from a build. The gauge restarts when the upload finishes. Needs a PIN.</p>
     </details>
-    <p class="note"><a href="/view">Display view</a>: the gauge without controls, for a TV or a shared screen.</p>
+    <p class="note"><a href="view">Display view</a>: the gauge without controls, for a TV or a shared screen.</p>
   </section>
 </main>
 <footer id="foot"></footer>
 <script>
 "use strict";
-const VIEW = location.pathname === "/view";
+// "/view" on the device; also ".../view/" when the page is hosted as the site demo.
+const VIEW = /\/view\/?$/.test(location.pathname);
 const ZONES = [
   {name: "Coal", from: -10, to: -6, color: "#c62828", msg: "Headed for the coal bin. There is still time to turn it around."},
   {name: "Naughty", from: -6, to: -2, color: "#ef6c00", msg: "Leaning naughty. A few good deeds would help."},
