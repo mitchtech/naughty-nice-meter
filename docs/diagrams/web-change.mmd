@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant B as Browser
+    participant H as HTTP server task
+    participant L as ESPHome main loop
+    participant F as Flash
+    B->>H: POST /api/set (pin, key, value)
+    alt locked after 5 wrong PINs
+        H-->>B: 409
+    else wrong or missing PIN
+        H-->>B: 401
+    else bad key or value
+        H-->>B: 400
+    else accepted
+        H->>L: defer the change
+        H-->>B: 200
+        L->>L: set the entity, move the needle
+        L->>L: logbook entry, source "Web"
+        L->>F: save the logbook (5 min, or before a restart)
+    end
+    B->>H: GET /api/state (every 2 s)
+    H-->>B: snapshot built by the main loop

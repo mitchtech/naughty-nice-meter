@@ -1,0 +1,27 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
+    "background": "#ffffff",
+    "primaryColor": "#fbf7f0",
+    "primaryTextColor": "#1d2321",
+    "primaryBorderColor": "#2e7d32",
+    "secondaryColor": "#fdecea",
+    "tertiaryColor": "#eef6ee",
+    "lineColor": "#5d6763",
+    "textColor": "#1d2321",
+    "clusterBkg": "#fffdf8",
+    "clusterBorder": "#c62828",
+    "edgeLabelBackground": "#ffffff",
+    "noteBkgColor": "#fff7d6",
+    "noteTextColor": "#1d2321",
+    "noteBorderColor": "#f9c74f",
+    "actorBkg": "#fbf7f0",
+    "actorBorder": "#2e7d32",
+    "actorTextColor": "#1d2321",
+    "signalColor": "#1d2321",
+    "signalTextColor": "#1d2321",
+    "labelBoxBkgColor": "#fbf7f0",
+    "labelTextColor": "#1d2321"
+  }
+}

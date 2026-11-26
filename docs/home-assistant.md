@@ -4,8 +4,6 @@ The gauge works without Home Assistant. With it, every control and setting becom
 the gauge can be nudged from automations and voice, and a stand-alone dashboard adds charts,
 a scoreboard, and a logbook.
 
-![Home Assistant dashboard](images/ha-dashboard.png)
-
 ## 1. Add the gauge
 
 Once the gauge is on your Wi-Fi, Home Assistant discovers it: **Settings > Devices & services**

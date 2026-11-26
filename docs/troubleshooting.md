@@ -1,0 +1,16 @@
+# Troubleshooting
+
+| Problem | Check |
+|---|---|
+| The browser flash page doesn't see the board | Use Chrome or Edge on a computer (not a phone), and a USB **data** cable. Some boards need the CP210x or CH340 USB driver. Hold BOOT while it connects if it still fails. |
+| No "Nice-O-Meter Setup" Wi-Fi network | It only appears when no Wi-Fi is saved or the saved network can't be reached for about a minute. The LED pulses blue meanwhile. |
+| `nice-o-meter.local` doesn't open | `.local` names don't cross subnets or VLANs, and some Android versions don't resolve them. Use the gauge's IP address from your router. |
+| The LED stays off | Check night hours and brightness under Settings. The + wire must be on GPIO25; reversed, the LED doesn't light. |
+| The LED pulses blue though the page works | Home Assistant connected earlier and is now disconnected. Restart Home Assistant or remove the gauge from it. |
+| The needle jumps or the board resets when it moves | Move servo + to the 5V pin and add a 470 uF capacitor across the servo supply. |
+| The needle hums | It shouldn't: the signal releases 1 s after each move. Check for a loose horn screw or a needle rubbing the face. |
+| The needle points past the dial ends | Recalibrate the end pulses ([calibration.md](calibration.md)). Approach the ends in small steps. |
+| The needle runs backward | Swap the Coal and Super Nice pulse values. |
+| "Wrong PIN" and then "Too many wrong PINs" | Wait a minute. Forgot the PIN? Hold BOOT for 5 seconds, or change Web PIN in Home Assistant. |
+| The time-in-zone chart or season chart in Home Assistant is empty | The package's sensors start recording when installed; the season chart fills in day by day. |
+| The logbook says "Time unknown" | Those changes happened before the gauge reached internet time (NTP). Check that the gauge can reach the internet. |
