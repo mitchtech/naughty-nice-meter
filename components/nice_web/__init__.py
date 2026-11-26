@@ -1,0 +1,115 @@
+"""Nice-O-Meter web interface: a self-hosted page and JSON API served by the gauge itself.
+
+The page (index.html, gzipped into flash at build time) is open to view. Every change goes
+through POST /api/set and needs the web PIN, which is checked on the device. The component
+also keeps a small logbook of niceness changes in flash, applies the selected time zone, and
+guards ESPHome's web firmware upload (/update) with the same PIN.
+"""
+
+import gzip
+from pathlib import Path
+
+import esphome.codegen as cg
+from esphome.components import number, select, switch, text, time
+import esphome.config_validation as cv
+from esphome.const import CONF_ID
+from esphome.core import CORE, HexInt
+
+CODEOWNERS = ["@mitchtech"]
+DEPENDENCIES = ["network", "time"]
+AUTO_LOAD = ["web_server_base"]
+
+CONF_NICENESS = "niceness"
+CONF_ZONE = "zone"
+CONF_LED_BRIGHTNESS = "led_brightness"
+CONF_NIGHT_START = "night_start"
+CONF_NIGHT_END = "night_end"
+CONF_PULSE_COAL = "pulse_coal"
+CONF_PULSE_CENTER = "pulse_center"
+CONF_PULSE_SUPER = "pulse_super"
+CONF_ASSEMBLY_HOLD = "assembly_hold"
+CONF_PIN_TEXT = "pin_text"
+CONF_TIMEZONE_SELECT = "timezone_select"
+CONF_TIME_ID = "time_id"
+CONF_RAW_DATA_ID = "raw_data_id"
+
+nice_web_ns = cg.esphome_ns.namespace("nice_web")
+NiceWeb = nice_web_ns.class_("NiceWeb", cg.Component)
+
+CONFIG_SCHEMA = cv.Schema(
+    {
+        cv.GenerateID(): cv.declare_id(NiceWeb),
+        cv.GenerateID(CONF_RAW_DATA_ID): cv.declare_id(cg.uint8),
+        cv.Required(CONF_NICENESS): cv.use_id(number.Number),
+        cv.Required(CONF_ZONE): cv.use_id(select.Select),
+        cv.Required(CONF_LED_BRIGHTNESS): cv.use_id(number.Number),
+        cv.Required(CONF_NIGHT_START): cv.use_id(number.Number),
+        cv.Required(CONF_NIGHT_END): cv.use_id(number.Number),
+        cv.Required(CONF_PULSE_COAL): cv.use_id(number.Number),
+        cv.Required(CONF_PULSE_CENTER): cv.use_id(number.Number),
+        cv.Required(CONF_PULSE_SUPER): cv.use_id(number.Number),
+        cv.Required(CONF_ASSEMBLY_HOLD): cv.use_id(switch.Switch),
+        cv.Required(CONF_PIN_TEXT): cv.use_id(text.Text),
+        cv.Required(CONF_TIMEZONE_SELECT): cv.use_id(select.Select),
+        cv.Required(CONF_TIME_ID): cv.use_id(time.RealTimeClock),
+    }
+).extend(cv.COMPONENT_SCHEMA)
+
+
+def _timezone_options(select_id) -> list[str]:
+    """The options of the time zone select, read from the full validated config."""
+    for conf in CORE.config.get("select", []):
+        if conf.get(CONF_ID) == select_id:
+            return list(conf["options"])
+    raise cv.Invalid(f"time zone select {select_id} not found")
+
+
+async def to_code(config):
+    var = cg.new_Pvariable(config[CONF_ID])
+    await cg.register_component(var, config)
+
+    for key, setter in (
+        (CONF_NICENESS, "set_niceness"),
+        (CONF_ZONE, "set_zone"),
+        (CONF_LED_BRIGHTNESS, "set_led_brightness"),
+        (CONF_NIGHT_START, "set_night_start"),
+        (CONF_NIGHT_END, "set_night_end"),
+        (CONF_PULSE_COAL, "set_pulse_coal"),
+        (CONF_PULSE_CENTER, "set_pulse_center"),
+        (CONF_PULSE_SUPER, "set_pulse_super"),
+        (CONF_ASSEMBLY_HOLD, "set_assembly_hold"),
+        (CONF_PIN_TEXT, "set_pin_text"),
+        (CONF_TIMEZONE_SELECT, "set_timezone_select"),
+        (CONF_TIME_ID, "set_time"),
+    ):
+        cg.add(getattr(var, setter)(await cg.get_variable(config[key])))
+
+    # The page, gzipped into flash.
+    page = (Path(__file__).parent / "index.html").read_bytes()
+    data = gzip.compress(page, compresslevel=9, mtime=0)
+    arr = cg.progmem_array(config[CONF_RAW_DATA_ID], [HexInt(b) for b in data])
+    cg.add(var.set_page(arr, len(data)))
+
+    # Each time zone option is converted to ESPHome's parsed form here, because the firmware
+    # has no POSIX TZ parser at runtime. The option names are IANA keys such as
+    # America/New_York, or UTC.
+    from aioesphomeapi.posix_tz import parse_posix_tz
+
+    from esphome.components.time import _dst_rule_type_map, validate_tz
+
+    type_map = _dst_rule_type_map()
+    for index, name in enumerate(_timezone_options(config[CONF_TIMEZONE_SELECT])):
+        parsed = parse_posix_tz(validate_tz(name))
+        cg.add(cg.RawStatement("{"))
+        cg.add(cg.RawExpression("time::ParsedTimezone tz{}"))
+        cg.add(cg.RawExpression(f"tz.std_offset_seconds = {parsed.std_offset_seconds}"))
+        cg.add(cg.RawExpression(f"tz.dst_offset_seconds = {parsed.dst_offset_seconds}"))
+        for prefix, rule in (("tz.dst_start", parsed.dst_start), ("tz.dst_end", parsed.dst_end)):
+            cg.add(cg.RawExpression(f"{prefix}.time_seconds = {rule.time_seconds}"))
+            cg.add(cg.RawExpression(f"{prefix}.day = {rule.day}"))
+            cg.add(cg.RawExpression(f"{prefix}.type = {type_map[rule.type]}"))
+            cg.add(cg.RawExpression(f"{prefix}.month = {rule.month}"))
+            cg.add(cg.RawExpression(f"{prefix}.week = {rule.week}"))
+            cg.add(cg.RawExpression(f"{prefix}.day_of_week = {rule.day_of_week}"))
+        cg.add(var.add_timezone(cg.RawExpression("tz")))
+        cg.add(cg.RawStatement("}"))

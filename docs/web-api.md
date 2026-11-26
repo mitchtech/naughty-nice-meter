@@ -1,0 +1,86 @@
+# Web API
+
+The gauge's web page uses a small JSON API that anything on your network can call. Reading is
+open; changing needs the web PIN once one is set.
+
+Base URL: `http://nice-o-meter.local` (or the gauge's IP address).
+
+## `GET /api/state`
+
+Current state. Add `?full=1` to include the list of time zones.
+
+```json
+{
+  "n": -3, "zone": "Naughty",
+  "led": 20, "led_max": 40, "night_start": 22, "night_end": 7,
+  "pulse_coal": 2300, "pulse_center": 1500, "pulse_super": 650, "hold": false,
+  "tz": "America/Los_Angeles", "clock": true, "epoch": 1795656425, "uptime": 31,
+  "ha": true, "pin_set": false, "name": "Nice-O-Meter",
+  "version": "2026.10.2", "release": "1.0.0"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `n` | Niceness, -10 to +10 (`null` before it is known) |
+| `zone` | Coal, Naughty, OK, Nice, or Super Nice |
+| `led`, `led_max` | Status LED brightness and its cap, in percent |
+| `night_start`, `night_end` | LED night hours, 0-23 (equal means no night mode) |
+| `pulse_*` | Calibration pulse widths in microseconds |
+| `hold` | Assembly hold is on |
+| `tz` | Time zone (IANA name) |
+| `clock`, `epoch` | The clock is set, and the current UTC time |
+| `uptime` | Seconds since boot |
+| `ha` | Home Assistant is connected |
+| `pin_set` | A web PIN is set |
+| `version`, `release` | ESPHome version and Nice-O-Meter release |
+
+## `GET /api/log`
+
+The logbook, oldest first, up to 200 entries:
+
+```json
+[{"t": 1795656393, "v": -3, "s": 2}, {"t": 1795656510, "v": -2, "s": 1}]
+```
+
+`t` is a UTC epoch (0 if the clock was never set), `v` is the niceness, and `s` is the source:
+`0` Home Assistant or another API client, `1` the web page, `2` start-up.
+
+## `POST /api/set`
+
+Form-encoded (`application/x-www-form-urlencoded`) fields `pin`, `key`, and `value`.
+
+| `key` | `value` |
+|---|---|
+| `niceness` | -10 to 10 |
+| `nudge` | Amount to add, for example `1` or `-1` (clamped to -10..10) |
+| `zone` | `Coal`, `Naughty`, `OK`, `Nice`, or `Super Nice` (sets -8, -4, 0, 4, or 8) |
+| `led` | 0 to 40 |
+| `night_start`, `night_end` | 0 to 23 |
+| `tz` | One of the time zones from `/api/state?full=1` |
+| `pulse_coal`, `pulse_center`, `pulse_super` | 500 to 2500 |
+| `hold` | `1` or `0` |
+| `pin` | New PIN (4-8 digits), or empty to remove it |
+
+```sh
+curl -d "pin=1234&key=nudge&value=1" http://nice-o-meter.local/api/set
+```
+
+| Status | Meaning |
+|---|---|
+| 200 | Accepted; the change applies within a moment |
+| 400 | Unknown key or bad value |
+| 401 | Missing or wrong PIN |
+| 409 | Locked for a minute after five wrong PINs |
+
+## `POST /update`
+
+ESPHome's firmware upload (multipart, field `update`), guarded by the PIN as a query parameter:
+`/update?pin=1234`. Refused with 401 when no PIN is set or the PIN is wrong.
+
+## Pages
+
+| Path | Page |
+|---|---|
+| `/` | The full web page |
+| `/view` | Read-only gauge for displays |

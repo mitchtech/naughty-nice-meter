@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nice-O-Meter</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1d2321;--muted:#5d6763;--line:#e2ddd4;--accent:#b3261e;--ok:#2e7d32;--btn:#efe9df}
+@media (prefers-color-scheme:dark){:root{--bg:#121614;--card:#1b211f;--ink:#eef2ef;--muted:#9aa6a1;--line:#2c3532;--accent:#ef5350;--ok:#66bb6a;--btn:#25302c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:860px){main{grid-template-columns:1.1fr 1fr}.wide{grid-column:1/-1}}
+header{max-width:980px;margin:0 auto;padding:16px 16px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:1.4rem;margin:0;flex:1}
+.badge{font-size:.8rem;padding:3px 10px;border-radius:99px;background:var(--btn);color:var(--muted)}
+.badge.on{color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:1rem;margin:0 0 12px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+svg{display:block;width:100%;height:auto}
+#needle{transition:transform 1.2s cubic-bezier(.3,1.3,.5,1);transform-box:view-box;transform-origin:150px 160px}
+.verdict{text-align:center}
+.verdict .zone{font-size:1.9rem;font-weight:700;margin:4px 0 0}
+.verdict .msg{margin:2px 0 8px;color:var(--muted)}
+.verdict .count{font-size:.9rem;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}
+button:hover{border-color:var(--muted)}
+button.big{flex:1;font-size:1.1rem;font-weight:600}
+button.zone-btn{flex:1 1 30%;white-space:nowrap}
+button.sel{outline:2px solid var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=number],input[type=password],select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:40px}
+input[type=number]{width:7em}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+label:last-child{border-bottom:0}
+.note{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+.warn{background:#fff3cd;color:#5c4400;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:.92rem}
+@media (prefers-color-scheme:dark){.warn{background:#3d3210;color:#f5dd8c}}
+.err{color:var(--accent);font-size:.9rem;min-height:1.3em;margin:6px 0 0}
+#log{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto}
+#log li{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+#log .src{color:var(--muted);font-size:.8rem}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:6px;vertical-align:middle}
+details summary{cursor:pointer;font-weight:600;color:var(--muted);padding:4px 0}
+details[open] summary{margin-bottom:8px}
+footer{max-width:980px;margin:0 auto;padding:0 16px 24px;color:var(--muted);font-size:.8rem}
+a{color:inherit}
+.hide{display:none!important}
+/* Read-only display page */
+body.view main{max-width:760px;grid-template-columns:1fr}
+body.view .verdict .zone{font-size:3rem}
+body.view .verdict .msg{font-size:1.3rem}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Nice-O-Meter</h1>
+  <span class="badge" id="b-conn">Connecting</span>
+  <span class="badge hide" id="b-ha">Home Assistant</span>
+</header>
+<main>
+  <section class="card">
+    <svg viewBox="-24 0 348 190" role="img" aria-labelledby="g-title">
+      <title id="g-title">Niceness gauge</title>
+      <g id="arcs"></g>
+      <g id="ticks"></g>
+      <g id="labels" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor"></g>
+      <g id="needle">
+        <line x1="150" y1="168" x2="150" y2="52" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <circle cx="150" cy="160" r="9" fill="currentColor"/>
+    </svg>
+    <div class="verdict">
+      <p class="zone" id="zone">-</p>
+      <p class="msg" id="msg"></p>
+      <p class="count" id="count"></p>
+    </div>
+  </section>
+
+  <section class="card edit" id="controls">
+    <h2>Adjust</h2>
+    <div class="warn hide" id="nopin">No PIN is set, so anyone on this Wi-Fi can change the gauge. Set one under Settings.</div>
+    <div class="row">
+      <button class="big" data-nudge="-1">Naughtier -1</button>
+      <button class="big" data-nudge="1">Nicer +1</button>
+    </div>
+    <p class="note">Niceness <strong id="n-val">-</strong></p>
+    <input type="range" id="slider" min="-10" max="10" step="1" aria-label="Niceness">
+    <div class="row" id="zones" style="margin-top:12px"></div>
+    <div id="unlock" class="hide" style="margin-top:12px">
+      <form class="row" id="unlock-form">
+        <input type="password" inputmode="numeric" autocomplete="current-password" id="pin-in" placeholder="PIN" aria-label="PIN" maxlength="8">
+        <button type="submit">Unlock</button>
+      </form>
+    </div>
+    <p class="err" id="err"></p>
+  </section>
+
+  <section class="card wide edit-any">
+    <h2>Last 7 days</h2>
+    <svg viewBox="0 0 600 190" id="chart" role="img" aria-label="Niceness over the last 7 days"></svg>
+  </section>
+
+  <section class="card edit-any">
+    <h2>Logbook</h2>
+    <ul id="log"></ul>
+  </section>
+
+  <section class="card edit">
+    <h2>Settings</h2>
+    <details>
+      <summary>Status LED and time</summary>
+      <label>Brightness <span><input type="range" id="led" min="0" max="40" step="1" style="width:9em"> <span id="led-val"></span></span></label>
+      <label>Night starts <select id="night_start"></select></label>
+      <label>Night ends <select id="night_end"></select></label>
+      <label>Time zone <select id="tz"></select></label>
+      <p class="note">The LED is off between those hours. Set both to the same hour to keep it on.</p>
+    </details>
+    <details>
+      <summary>Calibration</summary>
+      <label>Assembly hold <input type="checkbox" id="hold"></label>
+      <label>Pulse at Coal end (us) <input type="number" id="pulse_coal" min="500" max="2500" step="5"></label>
+      <label>Pulse at center (us) <input type="number" id="pulse_center" min="500" max="2500" step="5"></label>
+      <label>Pulse at Super Nice end (us) <input type="number" id="pulse_super" min="500" max="2500" step="5"></label>
+      <p class="note">Assembly hold parks the servo at mid-travel: press the horn on pointing straight up, then turn it off. Each pulse moves the needle live. Approach the dial ends in small steps; the needle clears only to about 84 degrees. If the needle runs backward, swap the Coal and Super Nice values.</p>
+    </details>
+    <details>
+      <summary>PIN</summary>
+      <form class="row" id="pin-form">
+        <input type="password" inputmode="numeric" autocomplete="new-password" id="pin-new" placeholder="New PIN (4-8 digits)" maxlength="8" aria-label="New PIN">
+        <button type="submit">Save PIN</button>
+        <button type="button" id="pin-clear">Remove PIN</button>
+      </form>
+      <p class="note">Forgot it? Hold the BOOT button on the board for 5 seconds, or change "Web PIN" in Home Assistant.</p>
+    </details>
+    <details>
+      <summary>Firmware update</summary>
+      <form class="row" id="ota-form">
+        <input type="file" id="ota-file" accept=".bin" aria-label="Firmware file">
+        <button type="submit">Upload</button>
+      </form>
+      <p class="note" id="ota-msg">Use the .ota.bin file from a build. The gauge restarts when the upload finishes. Needs a PIN.</p>
+    </details>
+    <p class="note"><a href="/view">Display view</a>: the gauge without controls, for a TV or a shared screen.</p>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script>
+"use strict";
+const VIEW = location.pathname === "/view";
+const ZONES = [
+  {name: "Coal", from: -10, to: -6, color: "#c62828", msg: "Headed for the coal bin. There is still time to turn it around."},
+  {name: "Naughty", from: -6, to: -2, color: "#ef6c00", msg: "Leaning naughty. A few good deeds would help."},
+  {name: "OK", from: -2, to: 2, color: "#f9c74f", msg: "Right on the fence. Santa is watching closely."},
+  {name: "Nice", from: 2, to: 6, color: "#7cb342", msg: "Solidly nice. Keep it up."},
+  {name: "Super Nice", from: 6, to: 10, color: "#2e7d32", msg: "Top of the list. Santa is impressed."},
+];
+const CENTER = {Coal: -8, Naughty: -4, OK: 0, Nice: 4, "Super Nice": 8};
+const SRC = ["Home Assistant", "Web", "Started"];
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+let state = null, pin = "", pending = null;
+try { pin = sessionStorage.getItem("nice_pin") || ""; } catch (e) {}
+
+function zoneIndex(n) { return n < -6 ? 0 : n < -2 ? 1 : n <= 2 ? 2 : n <= 6 ? 3 : 4; }
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function pt(theta, r) {
+  const a = theta * Math.PI / 180;
+  return [150 + r * Math.sin(a), 160 - r * Math.cos(a)];
+}
+
+// Dial: niceness n sits at n * 8 degrees from vertical.
+(function drawDial() {
+  const R = 118;
+  for (const z of ZONES) {
+    const [x1, y1] = pt(z.from * 8, R), [x2, y2] = pt(z.to * 8, R);
+    el("path", {d: `M${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2}`, stroke: z.color, "stroke-width": 22, fill: "none"}, $("arcs"));
+    const [lx, ly] = pt((z.from + z.to) * 4, R + 22);
+    el("text", {x: lx, y: ly + 4}, $("labels")).textContent = z.name;
+  }
+  for (let n = -10; n <= 10; n++) {
+    const major = n % 2 === 0;
+    const [x1, y1] = pt(n * 8, R - 13), [x2, y2] = pt(n * 8, R - (major ? 24 : 19));
+    el("line", {x1, y1, x2, y2, stroke: "currentColor", "stroke-width": major ? 2 : 1, opacity: .6}, $("ticks"));
+  }
+})();
+
+function countdown() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let xmas = new Date(now.getFullYear(), 11, 25);
+  if (today > xmas) xmas = new Date(now.getFullYear() + 1, 11, 25);
+  const days = Math.round((xmas - today) / 86400000);
+  return days === 0 ? "Merry Christmas!" : `${days} day${days === 1 ? "" : "s"} until Christmas.`;
+}
+
+function setup() {
+  if (VIEW) {
+    document.body.classList.add("view");
+    document.querySelectorAll(".edit,.edit-any").forEach((e) => e.classList.add("hide"));
+  }
+  for (const z of ZONES) {
+    const b = document.createElement("button");
+    b.className = "zone-btn";
+    b.dataset.zone = z.name;
+    b.innerHTML = `<span class="dot" style="background:${z.color}"></span>`;
+    b.appendChild(document.createTextNode(z.name));
+    b.onclick = () => send("zone", z.name);
+    $("zones").appendChild(b);
+  }
+  document.querySelectorAll("[data-nudge]").forEach((b) => b.onclick = () => send("nudge", b.dataset.nudge));
+  $("slider").oninput = () => { $("n-val").textContent = fmt(+$("slider").value); };
+  $("slider").onchange = () => send("niceness", $("slider").value);
+  for (const id of ["night_start", "night_end"]) {
+    for (let h = 0; h < 24; h++) $(id).add(new Option(`${String(h).padStart(2, "0")}:00`, h));
+    $(id).onchange = () => send(id, $(id).value);
+  }
+  $("tz").onchange = () => send("tz", $("tz").value);
+  $("led").oninput = () => { $("led-val").textContent = $("led").value + "%"; };
+  $("led").onchange = () => send("led", $("led").value);
+  $("hold").onchange = () => send("hold", $("hold").checked ? "1" : "0");
+  for (const id of ["pulse_coal", "pulse_center", "pulse_super"]) $(id).onchange = () => send(id, $(id).value);
+  $("unlock-form").onsubmit = (e) => {
+    e.preventDefault();
+    remember($("pin-in").value);
+    $("pin-in").value = "";
+    $("unlock").classList.add("hide");
+    if (pending) { const p = pending; pending = null; send(p[0], p[1]); }
+  };
+  $("pin-form").onsubmit = (e) => {
+    e.preventDefault();
+    const v = $("pin-new").value;
+    if (!/^\d{4,8}$/.test(v)) { showErr("A PIN is 4 to 8 digits."); return; }
+    send("pin", v, () => { remember(v); $("pin-new").value = ""; showErr("PIN saved."); });
+  };
+  $("pin-clear").onclick = () => send("pin", "", () => { remember(""); showErr("PIN removed."); });
+  $("ota-form").onsubmit = upload;
+}
+
+function remember(p) {
+  pin = p;
+  try { p ? sessionStorage.setItem("nice_pin", p) : sessionStorage.removeItem("nice_pin"); } catch (e) {}
+}
+function fmt(n) { return n > 0 ? "+" + n : String(n); }
+function showErr(t) { $("err").textContent = t || ""; }
+
+async function send(key, value, done) {
+  showErr("");
+  const body = new URLSearchParams({pin, key, value});
+  try {
+    const r = await fetch("/api/set", {method: "POST", body});
+    if (r.status === 401) {
+      pending = [key, value];
+      $("unlock").classList.remove("hide");
+      $("pin-in").focus();
+      showErr(pin ? "Wrong PIN." : "Enter the PIN to make changes.");
+      remember("");
+      return;
+    }
+    if (r.status === 409) { showErr("Too many wrong PINs. Try again in a minute."); return; }
+    if (!r.ok) { showErr("The gauge did not accept that."); return; }
+    if (done) done();
+    setTimeout(refresh, 350);
+    setTimeout(loadLog, 900);
+  } catch (e) {
+    showErr("Could not reach the gauge.");
+  }
+}
+
+async function upload(e) {
+  e.preventDefault();
+  const f = $("ota-file").files[0];
+  if (!f) return;
+  const fd = new FormData();
+  fd.append("update", f, f.name);
+  $("ota-msg").textContent = "Uploading...";
+  try {
+    const r = await fetch("/update?pin=" + encodeURIComponent(pin), {method: "POST", body: fd});
+    const t = await r.text();
+    $("ota-msg").textContent = r.ok ? "Uploaded. The gauge is restarting." : t || "Upload refused.";
+  } catch (err) {
+    $("ota-msg").textContent = "Upload failed.";
+  }
+}
+
+function render(s) {
+  state = s;
+  const n = s.n;
+  const online = n !== null;
+  $("title").textContent = s.name || "Nice-O-Meter";
+  document.title = s.name || "Nice-O-Meter";
+  $("b-conn").textContent = "Live";
+  $("b-conn").classList.add("on");
+  $("b-ha").classList.toggle("hide", !s.ha);
+  $("b-ha").classList.toggle("on", s.ha);
+  if (online) {
+    const z = ZONES[zoneIndex(n)];
+    $("needle").style.transform = `rotate(${Math.max(-10, Math.min(10, n)) * 8}deg)`;
+    $("zone").textContent = `${z.name} (${n === 0 ? "0" : fmt(n)})`;
+    $("msg").textContent = z.msg;
+    $("n-val").textContent = fmt(n);
+    if (document.activeElement !== $("slider")) $("slider").value = n;
+    document.querySelectorAll("#zones button").forEach((b) => b.classList.toggle("sel", b.dataset.zone === z.name));
+  }
+  $("count").textContent = countdown();
+  $("nopin").classList.toggle("hide", s.pin_set);
+  $("pin-clear").classList.toggle("hide", !s.pin_set);
+  if (document.activeElement !== $("led")) { $("led").max = s.led_max; $("led").value = s.led; $("led-val").textContent = s.led + "%"; }
+  for (const id of ["night_start", "night_end", "pulse_coal", "pulse_center", "pulse_super"]) {
+    if (document.activeElement !== $(id) && s[id] !== null) $(id).value = s[id];
+  }
+  if (s.timezones) {
+    $("tz").innerHTML = "";
+    for (const t of s.timezones) $("tz").add(new Option(t.replace(/_/g, " "), t));
+  }
+  if (document.activeElement !== $("tz")) $("tz").value = s.tz;
+  $("hold").checked = s.hold;
+  const up = s.uptime, d = Math.floor(up / 86400), h = Math.floor(up % 86400 / 3600), m = Math.floor(up % 3600 / 60);
+  $("foot").textContent = (s.release ? `Nice-O-Meter ${s.release} - ` : "") + `ESPHome ${s.version} - up ${d ? d + "d " : ""}${h}h ${m}m` + (s.clock ? "" : " - clock not set yet");
+}
+
+async function refresh(full) {
+  try {
+    const r = await fetch("/api/state" + (full ? "?full=1" : ""), {cache: "no-store"});
+    render(await r.json());
+  } catch (e) {
+    $("b-conn").textContent = "Offline";
+    $("b-conn").classList.remove("on");
+  }
+}
+
+async function loadLog() {
+  if (VIEW) return;
+  let entries;
+  try { entries = await (await fetch("/api/log", {cache: "no-store"})).json(); } catch (e) { return; }
+  drawChart(entries);
+  const ul = $("log");
+  ul.innerHTML = "";
+  for (const e of entries.slice(-60).reverse()) {
+    const li = document.createElement("li");
+    const z = ZONES[zoneIndex(e.v)];
+    const when = e.t ? new Date(e.t * 1000).toLocaleString([], {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}) : "Time unknown";
+    const a = document.createElement("span");
+    a.textContent = when;
+    const b = document.createElement("span");
+    b.innerHTML = `<span class="dot" style="background:${z.color}"></span>`;
+    b.appendChild(document.createTextNode(`${e.v === 0 ? "0" : fmt(e.v)} ${z.name}`));
+    const c = document.createElement("span");
+    c.className = "src";
+    c.textContent = SRC[e.s] || "";
+    li.append(a, b, c);
+    ul.appendChild(li);
+  }
+  if (!entries.length) ul.innerHTML = "<li>No changes yet.</li>";
+}
+
+let lastEntries = [];
+function drawChart(entries) {
+  lastEntries = entries;
+  const svg = $("chart");
+  svg.innerHTML = "";
+  // Drawn at the card's real width so the labels stay readable on a phone.
+  const W = Math.max(280, Math.round(svg.clientWidth || 600)), H = 190, L = 30, T = 8, B = 22, now = Date.now() / 1000, span = 7 * 86400, start = now - span;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = (t) => L + (t - start) / span * (W - L - 4);
+  const y = (v) => T + (10 - v) / 20 * (H - T - B);
+  for (const z of ZONES) el("rect", {x: L, y: y(z.to), width: W - L - 4, height: y(z.from) - y(z.to), fill: z.color, opacity: .16}, svg);
+  for (const v of [-10, -6, -2, 2, 6, 10]) {
+    el("text", {x: L - 6, y: y(v) + 4, "font-size": 12, "text-anchor": "end", fill: "currentColor", opacity: .7}, svg).textContent = v > 0 ? "+" + v : v;
+  }
+  for (let d = 0; d <= 7; d++) {
+    const t = now - d * 86400;
+    el("line", {x1: x(t), x2: x(t), y1: T, y2: H - B, stroke: "currentColor", opacity: .12}, svg);
+    if (d < 7) el("text", {x: x(t - 43200), y: H - 6, "font-size": 12, "text-anchor": "middle", fill: "currentColor", opacity: .7}, svg)
+      .textContent = new Date((t - 43200) * 1000).toLocaleDateString([], {weekday: "short"});
+  }
+  const timed = entries.filter((e) => e.t > 0).sort((a, b) => a.t - b.t);
+  if (!timed.length) return;
+  const v = state && state.n !== null ? state.n : timed[timed.length - 1].v;
+  // Start at the window edge only if the logbook reaches back that far; never invent history.
+  const before = timed.filter((e) => e.t <= start);
+  const after = timed.filter((e) => e.t > start);
+  let d = before.length ? `M${x(start)} ${y(before[before.length - 1].v)}` : `M${x(after[0].t)} ${y(after[0].v)}`;
+  for (const e of after) d += ` H${x(e.t)} V${y(e.v)}`;
+  d += ` H${x(now)} V${y(v)}`;
+  el("path", {d, fill: "none", stroke: "currentColor", "stroke-width": 2.5, "stroke-linejoin": "round"}, svg);
+}
+
+setup();
+refresh(true).then(loadLog);
+setInterval(refresh, 2000);
+setInterval(loadLog, 30000);
+window.addEventListener("resize", () => drawChart(lastEntries));
+setInterval(() => { $("count").textContent = countdown(); }, 60000);
+</script>
+</body>
+</html>
