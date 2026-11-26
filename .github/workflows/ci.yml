@@ -30,6 +30,8 @@ jobs:
       - name: YAML
         run: pipx run --spec yamllint==1.38.0 yamllint --strict -c .yamllint.yaml .
       - name: Shell
-        run: shellcheck hardware/build.sh tools/render_diagrams.sh
+        run: shellcheck hardware/build.sh tools/render_diagrams.sh tools/check_privacy.sh
+      - name: Privacy
+        run: tools/check_privacy.sh
       - name: Python tools
         run: pipx run --spec ruff==0.17.4 ruff check tools
