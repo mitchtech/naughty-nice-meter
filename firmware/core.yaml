@@ -1,0 +1,403 @@
+# Nice-O-Meter gauge logic, shared by every build: the public kit (nice-o-meter.yaml in this
+# folder) and your own configs that bring their own Wi-Fi, API, and OTA settings.
+#
+# The including file provides esphome:, esp32:, logger:, wifi:, api:, and ota:, and may
+# override these substitutions:
+#
+#   servo_pin, led_pin, led_power_pin, led_ground_pin   GPIOs (defaults below)
+#   timezone            initial time zone, one of the Time zone options below
+#   night_start_hour, night_end_hour   initial LED night hours (settable later)
+#   web_pin             initial web PIN, 4-8 digits, or "" to choose one in the browser
+#   nice_web_source     where the nice_web component comes from: this repository on GitHub at
+#                       the release tag (default), or a local path such as ../components when
+#                       building from a checkout
+#
+# Hardware: classic ESP32 dev board (38-pin DevKitC layout), USB powered. Turnigy TG9e servo
+#   on 3V3, GND, and the servo pin. WS2812 status LED on three adjacent header pins with no
+#   splitter: led_power_pin is held high as its +, led_pin is data, led_ground_pin is held low
+#   as its ground. The defaults (GPIO25/26/27) avoid every strapping pin.
+#
+# Dial: theta 0 is straight up, +80 deg is SUPER NICE, -80 deg is COAL, no end stops.
+# Niceness -10..+10 maps onto the calibrated end pulses, so +/-10 lands on the dial ends and
+# each step of 1 moves the needle one 8 deg tick. +/-2 and +/-6 sit on the zone boundary ticks.
+# Calibrate on the assembled gauge with the three "Pulse at ..." config numbers; each one moves
+# the needle live while it is adjusted. Approach the ends slowly: the needle clears to about
+# +/-84 deg and driving past that can bend it or slip it off its press fit.
+#
+# Web interface (components/nice_web): http://<name>.local/ shows the gauge, charts, and
+# logbook to anyone on the network; /view is a read-only display page. Changes need the web
+# PIN. Holding the board's BOOT button for 5 seconds clears the PIN.
+substitutions:
+  servo_pin: GPIO13
+  led_pin: GPIO26
+  led_power_pin: GPIO25
+  led_ground_pin: GPIO27
+  timezone: America/New_York
+  night_start_hour: "22"
+  night_end_hour: "7"
+  web_pin: ""
+  nice_web_source: github://mitchtech/naughty-nice-meter@v1.0.0
+
+external_components:
+  - source: ${nice_web_source}
+    components: [nice_web]
+
+# Internet time, so the LED night hours and logbook work without Home Assistant. The time
+# zone comes from the Time zone select (applied by nice_web), not from Home Assistant.
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: ${timezone}
+
+output:
+  - platform: ledc
+    id: servo_pwm
+    pin: ${servo_pin}
+    frequency: 50Hz
+
+# Level -1..+1 spans 500..2500 us (2.5%..12.5% of the 20 ms period), 1500 us at 0.
+# restore: true resends the saved position at boot, so the needle does not jump on power-up.
+# The PWM detaches 1 s after each move so the TG9e does not hum or jitter.
+servo:
+  - id: needle
+    output: servo_pwm
+    min_level: 2.5%
+    idle_level: 7.5%
+    max_level: 12.5%
+    restore: true
+    auto_detach_time: 1s
+    transition_length: 2s
+
+script:
+  - id: move_to_niceness
+    mode: restart
+    parameters:
+      n: float
+    then:
+      - lambda: |-
+          if (id(assembly_hold).state || std::isnan(n)) return;
+          float c = id(pulse_center).state, lo = id(pulse_coal).state, hi = id(pulse_super).state;
+          if (std::isnan(c) || std::isnan(lo) || std::isnan(hi)) return;
+          float f = std::max(-10.0f, std::min(10.0f, n)) / 10.0f;
+          float p = f < 0 ? c + f * (c - lo) : c + f * (hi - c);
+          p = std::max(500.0f, std::min(2500.0f, p));
+          id(needle).write((p - 1500.0f) / 1000.0f);
+
+number:
+  - platform: template
+    id: niceness
+    name: Niceness
+    icon: mdi:gauge
+    min_value: -10
+    max_value: 10
+    step: 1
+    mode: slider
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    set_action:
+      - script.execute:
+          id: move_to_niceness
+          n: !lambda "return x;"
+    on_value:
+      - lambda: |-
+          const char *z = x < -6 ? "Coal" : x < -2 ? "Naughty" : x <= 2 ? "OK"
+                        : x <= 6 ? "Nice" : "Super Nice";
+          id(zone).publish_state(z);
+
+  # Calibration. Each moves the needle to the value while it is being set.
+  - platform: template
+    id: pulse_coal
+    name: Pulse at Coal end
+    icon: mdi:arrow-left-bold
+    entity_category: config
+    unit_of_measurement: us
+    min_value: 500
+    max_value: 2500
+    step: 5
+    mode: box
+    optimistic: true
+    restore_value: true
+    initial_value: 700    # about -72 deg on a nominal servo; calibrate outward to the COAL end
+    set_action:
+      - lambda: if (!id(assembly_hold).state) id(needle).write((x - 1500.0f) / 1000.0f);
+  - platform: template
+    id: pulse_center
+    name: Pulse at center
+    icon: mdi:arrow-up-bold
+    entity_category: config
+    unit_of_measurement: us
+    min_value: 500
+    max_value: 2500
+    step: 5
+    mode: box
+    optimistic: true
+    restore_value: true
+    initial_value: 1500
+    set_action:
+      - lambda: if (!id(assembly_hold).state) id(needle).write((x - 1500.0f) / 1000.0f);
+  - platform: template
+    id: pulse_super
+    name: Pulse at Super Nice end
+    icon: mdi:arrow-right-bold
+    entity_category: config
+    unit_of_measurement: us
+    min_value: 500
+    max_value: 2500
+    step: 5
+    mode: box
+    optimistic: true
+    restore_value: true
+    initial_value: 2300   # about +72 deg on a nominal servo; calibrate outward to SUPER NICE
+    set_action:
+      - lambda: if (!id(assembly_hold).state) id(needle).write((x - 1500.0f) / 1000.0f);
+
+  - platform: template
+    id: led_brightness
+    name: Status LED brightness
+    icon: mdi:brightness-5
+    entity_category: config
+    unit_of_measurement: "%"
+    min_value: 0
+    # Capped at 40%: the LED draws its current through the power and ground GPIOs, and at
+    # full white it would exceed what a GPIO can safely source or sink.
+    max_value: 40
+    step: 1
+    mode: slider
+    optimistic: true
+    restore_value: true
+    initial_value: 15
+
+  # The status LED stays off from the start hour until the end hour (24 h clock, local time).
+  # Equal values turn night mode off.
+  - platform: template
+    id: night_start
+    name: LED night start hour
+    icon: mdi:weather-night
+    entity_category: config
+    min_value: 0
+    max_value: 23
+    step: 1
+    mode: box
+    optimistic: true
+    restore_value: true
+    initial_value: ${night_start_hour}
+  - platform: template
+    id: night_end
+    name: LED night end hour
+    icon: mdi:weather-sunny
+    entity_category: config
+    min_value: 0
+    max_value: 23
+    step: 1
+    mode: box
+    optimistic: true
+    restore_value: true
+    initial_value: ${night_end_hour}
+
+select:
+  - platform: template
+    id: zone
+    name: Zone
+    icon: mdi:pine-tree
+    options: [Coal, Naughty, OK, Nice, Super Nice]
+    optimistic: false
+    # Always derived from Niceness, so a restored niceness shows the right zone after boot
+    # (without this the select starts on its first option, Coal).
+    update_interval: 2s
+    lambda: |-
+      float x = id(niceness).state;
+      if (std::isnan(x)) return {};
+      return std::string(x < -6 ? "Coal" : x < -2 ? "Naughty" : x <= 2 ? "OK"
+                         : x <= 6 ? "Nice" : "Super Nice");
+    set_action:
+      - lambda: |-
+          float v = x == "Coal" ? -8 : x == "Naughty" ? -4 : x == "OK" ? 0
+                  : x == "Nice" ? 4 : 8;
+          auto call = id(niceness).make_call();
+          call.set_value(v);
+          call.perform();
+
+  # Local time zone for the night hours. Each option is an IANA zone, converted at build time.
+  - platform: template
+    id: tz_select
+    name: Time zone
+    icon: mdi:map-clock
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: ${timezone}
+    options:
+      - Pacific/Honolulu
+      - America/Anchorage
+      - America/Los_Angeles
+      - America/Phoenix
+      - America/Denver
+      - America/Chicago
+      - America/New_York
+      - America/Halifax
+      - America/Sao_Paulo
+      - UTC
+      - Europe/London
+      - Europe/Paris
+      - Europe/Helsinki
+      - Asia/Kolkata
+      - Asia/Tokyo
+      - Australia/Sydney
+      - Pacific/Auckland
+
+# PIN for changes made in the web interface. Settable from the browser (with the current PIN)
+# or from Home Assistant.
+text:
+  - platform: template
+    id: web_pin
+    name: Web PIN
+    icon: mdi:form-textbox-password
+    entity_category: config
+    mode: password
+    optimistic: true
+    restore_value: true
+    min_length: 0
+    max_length: 8
+    initial_value: "${web_pin}"
+
+binary_sensor:
+  # The dev board's BOOT button (GPIO0, read only after boot). Hold it for 5 s to clear the
+  # web PIN.
+  - platform: gpio
+    id: boot_button
+    internal: true
+    pin:
+      number: GPIO0
+      inverted: true
+      ignore_strapping_warning: true
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_on: 5s
+    on_press:
+      - lambda: |-
+          auto call = id(web_pin).make_call();
+          call.set_value("");
+          call.perform();
+          ESP_LOGW("nice_web", "BOOT held for 5 s: web PIN cleared");
+
+# Assembly: holds the servo at mid-travel (1500 us, theta 0) so the horn can be pressed on
+# pointing straight up. Off returns the needle to the current niceness.
+switch:
+  # Status LED power from the GPIOs either side of its data pin, set at boot.
+  - platform: gpio
+    id: led_power
+    internal: true
+    restore_mode: ALWAYS_ON
+    pin:
+      number: ${led_power_pin}
+      drive_strength: 40mA
+  - platform: gpio
+    id: led_ground
+    internal: true
+    restore_mode: ALWAYS_OFF
+    pin:
+      number: ${led_ground_pin}
+      drive_strength: 40mA
+  - platform: template
+    id: assembly_hold
+    name: Assembly hold
+    icon: mdi:wrench
+    entity_category: config
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: id(needle).write(0.0f);
+    turn_off_action:
+      - script.execute:
+          id: move_to_niceness
+          n: !lambda "return id(niceness).state;"
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: status_led
+    name: Status LED
+    internal: true
+    pin: ${led_pin}
+    num_leds: 1
+    chipset: WS2812
+    channel_colors: GRB
+    gamma_correct: 1.0
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+
+nice_web:
+  niceness: niceness
+  zone: zone
+  led_brightness: led_brightness
+  night_start: night_start
+  night_end: night_end
+  pulse_coal: pulse_coal
+  pulse_center: pulse_center
+  pulse_super: pulse_super
+  assembly_hold: assembly_hold
+  pin_text: web_pin
+  timezone_select: tz_select
+  time_id: sntp_time
+
+interval:
+  # Keep the servo attached while the assembly hold is on (auto-detach would release it).
+  - interval: 500ms
+    then:
+      - lambda: if (id(assembly_hold).state) id(needle).write(0.0f);
+  # Status LED: the needle's zone color, a slow blue pulse while Wi-Fi is down (or, once Home
+  # Assistant has connected since boot, while it is disconnected), and off during night hours
+  # or at 0% brightness.
+  - interval: 100ms
+    then:
+      - lambda: |-
+          static float phase = 0.0f;
+          static uint32_t last = 0xFFFFFFFFu;
+          static bool ha_seen = false;
+          bool ha = api::global_api_server != nullptr && api::global_api_server->is_connected();
+          if (ha) ha_seen = true;
+          bool online = wifi::global_wifi_component->is_connected() && (ha || !ha_seen);
+          auto now = id(sntp_time).now();
+          bool night = false;
+          const int s = (int) id(night_start).state, e = (int) id(night_end).state;
+          if (now.is_valid() && s != e) {
+            const int h = now.hour;
+            night = s > e ? (h >= s || h < e) : (h >= s && h < e);
+          }
+          float bmax = id(led_brightness).state / 100.0f;
+          if (std::isnan(bmax)) bmax = 0.15f;
+          float r = 0, g = 0, b = 0, br = 0;
+          if (night || bmax <= 0.0f) {
+            br = 0;
+          } else if (!online) {
+            phase += 0.25f;
+            if (phase > 6.2832f) phase -= 6.2832f;
+            b = 1.0f;
+            br = bmax * (0.2f + 0.8f * (0.5f + 0.5f * sinf(phase)));
+          } else {
+            float n = id(niceness).state;
+            if (std::isnan(n)) n = 0;
+            if (n < -6) { r = 1.0f; g = 0.12f; }                   // Coal: ember red
+            else if (n < -2) { r = 1.0f; g = 0.45f; }              // Naughty: orange
+            else if (n <= 2) { r = 1.0f; g = 0.8f; b = 0.35f; }    // OK: warm white
+            else if (n <= 6) { r = 0.45f; g = 1.0f; b = 0.1f; }    // Nice: light green
+            else { g = 1.0f; b = 0.25f; }                          // Super Nice: green
+            br = bmax;
+          }
+          uint32_t key = ((uint32_t) (r * 20) << 24) ^ ((uint32_t) (g * 20) << 16) ^
+                         ((uint32_t) (b * 20) << 8) ^ (uint32_t) (br * 1000);
+          if (key == last) return;
+          last = key;
+          if (br <= 0.0f) {
+            auto call = id(status_led).turn_off();
+            call.set_transition_length(0);
+            call.perform();
+          } else {
+            auto call = id(status_led).turn_on();
+            call.set_rgb(r, g, b);
+            call.set_brightness(br);
+            call.set_transition_length(0);
+            call.perform();
+          }

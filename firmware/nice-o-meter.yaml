@@ -1,0 +1,91 @@
+# Nice-O-Meter: the public firmware. No Wi-Fi credentials or keys are baked in.
+#
+# Easiest: flash it from the browser at https://mitchtech.github.io/naughty-nice-meter/ (Chrome or
+# Edge, USB cable). Wi-Fi can be set right there over USB.
+#
+# Otherwise, on first boot the gauge opens a "Nice-O-Meter Setup" Wi-Fi network. Join it (a setup
+# page opens on most phones, or browse to 192.168.4.1), pick your Wi-Fi, and the gauge joins it.
+#
+# Then browse to http://nice-o-meter.local/ (or the gauge's IP address). Choose a web PIN the
+# first time you change something; the gauge is open until you do.
+#
+# Home Assistant finds the gauge on its own (Settings > Devices & services). Adding it sets an
+# API encryption key on the gauge; until then the ESPHome API on the gauge is unencrypted.
+#
+# Build it yourself from a checkout of this repository:
+#   esphome run firmware/nice-o-meter.yaml -s nice_web_source ../components
+substitutions:
+  device_name: nice-o-meter
+  friendly_name: Nice-O-Meter
+  timezone: America/New_York
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  project:
+    name: mitchtech.nice-o-meter
+    version: "1.0.0"
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+# No key here: Home Assistant provisions one when it adopts the gauge.
+api:
+  encryption: {}
+
+# Once Home Assistant has set the API key, uploads from ESPHome need that key. http_request
+# installs the releases offered by the update entity below.
+ota:
+  - platform: esphome
+  - platform: http_request
+
+wifi:
+  ap:
+    ssid: Nice-O-Meter Setup
+
+captive_portal:
+
+improv_serial:
+
+# Lets the ESPHome dashboard adopt the gauge and keep its config in sync with this repository.
+dashboard_import:
+  package_import_url: github://mitchtech/naughty-nice-meter/firmware/nice-o-meter.yaml@main
+  import_full_config: false
+
+http_request:
+
+# Offers each new release, read from the project site; install it from Home Assistant.
+update:
+  - platform: http_request
+    name: Firmware update
+    source: https://mitchtech.github.io/naughty-nice-meter/firmware/manifest.json
+
+packages:
+  gauge: !include core.yaml
+
+sensor:
+  - platform: uptime
+    name: Uptime
+    entity_category: diagnostic
+  - platform: wifi_signal
+    name: Wi-Fi signal
+    update_interval: 60s
+    entity_category: diagnostic
+
+text_sensor:
+  - platform: version
+    name: Firmware version
+    entity_category: diagnostic
+  - platform: wifi_info
+    ip_address:
+      name: IP address
+      entity_category: diagnostic
+
+button:
+  - platform: restart
+    name: Restart
+    entity_category: config
