@@ -1,0 +1,16 @@
+flowchart TD
+    subgraph Home["Your home network"]
+        gauge["Nice-O-Meter<br/>ESP32 + servo + LED"]
+        browser["Phone or computer<br/>browser"]
+        ha["Home Assistant<br/>(optional)"]
+    end
+    subgraph Web["On the internet"]
+        pages["GitHub Pages<br/>flash page + releases"]
+        ntp["Internet time<br/>(NTP)"]
+    end
+    browser -->|"web page, /view,<br/>JSON API + PIN"| gauge
+    ha -->|"ESPHome native API<br/>(encrypted)"| gauge
+    browser -->|"USB flash<br/>(Chrome or Edge)"| gauge
+    pages -->|"firmware manifest<br/>for updates"| gauge
+    browser -->|"opens"| pages
+    ntp -->|"clock for night hours<br/>and the logbook"| gauge

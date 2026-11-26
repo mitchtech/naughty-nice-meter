@@ -1,0 +1,16 @@
+stateDiagram-v2
+    [*] --> Searching: power on
+    Searching: Slow blue pulse
+    Searching: Wi-Fi down
+    Zone: Zone color
+    Zone: red, orange, warm white,<br/>light green, green
+    Night: Off
+    Night: inside night hours
+    Lost: Slow blue pulse
+    Lost: Home Assistant lost
+    Searching --> Zone: Wi-Fi up
+    Zone --> Searching: Wi-Fi lost
+    Zone --> Night: night starts
+    Night --> Zone: night ends
+    Zone --> Lost: HA drops
+    Lost --> Zone: HA back

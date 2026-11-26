@@ -1,0 +1,9 @@
+flowchart TD
+    tag["Push tag vX.Y.Z"] --> build["GitHub Actions:<br/>esphome/build-action"]
+    build --> bins["factory .bin, OTA .bin,<br/>manifest.json"]
+    tag --> zips["step.zip, stl.zip"]
+    bins --> release["GitHub Release"]
+    zips --> release
+    bins --> pages["GitHub Pages:<br/>site + /firmware/"]
+    pages --> flash["Browser flash page<br/>(ESP Web Tools)"]
+    pages --> update["Gauges in the field:<br/>update entity offers it"]

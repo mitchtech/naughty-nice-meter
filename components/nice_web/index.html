@@ -63,7 +63,7 @@ body.view .verdict .msg{font-size:1.3rem}
 </header>
 <main>
   <section class="card">
-    <svg viewBox="-24 0 348 190" role="img" aria-labelledby="g-title">
+    <svg viewBox="-44 0 388 190" role="img" aria-labelledby="g-title">
       <title id="g-title">Niceness gauge</title>
       <g id="arcs"></g>
       <g id="ticks"></g>
@@ -183,8 +183,11 @@ function pt(theta, r) {
   for (const z of ZONES) {
     const [x1, y1] = pt(z.from * 8, R), [x2, y2] = pt(z.to * 8, R);
     el("path", {d: `M${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2}`, stroke: z.color, "stroke-width": 22, fill: "none"}, $("arcs"));
-    const [lx, ly] = pt((z.from + z.to) * 4, R + 22);
-    el("text", {x: lx, y: ly + 4}, $("labels")).textContent = z.name;
+    // Side labels anchor away from the dial so they never sit on the arc.
+    const mid = (z.from + z.to) * 4;
+    const [lx, ly] = pt(mid, R + 18);
+    const anchor = mid < -20 ? "end" : mid > 20 ? "start" : "middle";
+    el("text", {x: lx, y: ly + 4, "text-anchor": anchor}, $("labels")).textContent = z.name;
   }
   for (let n = -10; n <= 10; n++) {
     const major = n % 2 === 0;
