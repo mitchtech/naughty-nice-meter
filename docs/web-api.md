@@ -44,7 +44,9 @@ The logbook, oldest first, up to 200 entries:
 ```
 
 `t` is a UTC epoch (0 if the clock was never set), `v` is the niceness, and `s` is the source:
-`0` Home Assistant or another API client, `1` the web page, `2` start-up.
+`0` Home Assistant or another API client, `1` the web page, `2` start-up. Back-to-back restarts
+with no change between them, such as the reboot every 15 minutes while the gauge waits for Wi-Fi
+setup, are logged once.
 
 ## `POST /api/set`
 

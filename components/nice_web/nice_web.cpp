@@ -77,7 +77,16 @@ void NiceWeb::setup() {
   }
 
   float n = this->niceness_->state;
-  this->add_entry_(std::isnan(n) ? 0 : (int8_t) lroundf(n), SRC_BOOT);
+  const int8_t boot_v = std::isnan(n) ? 0 : (int8_t) lroundf(n);
+  // A run of restarts with nothing in between (for example the reboot every 15 minutes while
+  // waiting for Wi-Fi setup) is logged once.
+  bool repeat = false;
+  if (this->log_.count > 0) {
+    const auto &last = this->log_.e[(this->log_.head + LOG_SIZE - 1) % LOG_SIZE];
+    repeat = last.src == SRC_BOOT && last.v == boot_v;
+  }
+  if (!repeat)
+    this->add_entry_(boot_v, SRC_BOOT);
   this->niceness_->add_on_state_callback([this](float v) { this->on_niceness_(v); });
   this->apply_timezone_();
   this->build_state_();
@@ -372,15 +381,19 @@ void NiceWeb::handle_set_(AsyncWebServerRequest *request) {
   const std::string value = request->arg("value");
   float v = 0;
   bool ok;
-  if (key == "zone" || key == "tz") {
-    ok = !value.empty() && value.size() < 64;
+  // Option lists and number ranges are fixed after setup, so reading them here is safe.
+  if (key == "zone") {
+    ok = this->zone_->index_of(value).has_value();
+  } else if (key == "tz") {
+    ok = this->tz_select_->index_of(value).has_value();
   } else if (key == "hold") {
     ok = value == "1" || value == "0";
   } else if (key == "pin") {
     ok = value.empty() || valid_pin(value);
-  } else if (key == "niceness" || key == "nudge" || key == "led" || key == "night_start" || key == "night_end" ||
-             key == "pulse_coal" || key == "pulse_center" || key == "pulse_super") {
-    ok = parse_float(value, v);
+  } else if (key == "nudge") {
+    ok = parse_float(value, v);  // the result is clamped to the niceness range
+  } else if (number::Number *n = this->number_for_(key)) {
+    ok = parse_float(value, v) && v >= n->traits.get_min_value() && v <= n->traits.get_max_value();
   } else {
     ok = false;
   }
@@ -391,6 +404,24 @@ void NiceWeb::handle_set_(AsyncWebServerRequest *request) {
   // Entities are not thread-safe: apply on the main loop.
   this->defer([this, key, value]() { this->apply_(key, value); });
   request->send(200, "application/json", "{\"ok\":true}");
+}
+
+number::Number *NiceWeb::number_for_(const std::string &key) const {
+  if (key == "niceness")
+    return this->niceness_;
+  if (key == "led")
+    return this->led_;
+  if (key == "night_start")
+    return this->night_start_;
+  if (key == "night_end")
+    return this->night_end_;
+  if (key == "pulse_coal")
+    return this->pulse_coal_;
+  if (key == "pulse_center")
+    return this->pulse_center_;
+  if (key == "pulse_super")
+    return this->pulse_super_;
+  return nullptr;
 }
 
 void NiceWeb::set_number_(number::Number *n, float v) {
@@ -428,18 +459,8 @@ void NiceWeb::apply_(const std::string &key, const std::string &value) {
     auto call = this->tz_select_->make_call();
     call.set_option(value);
     call.perform();
-  } else if (key == "led") {
-    this->set_number_(this->led_, v);
-  } else if (key == "night_start") {
-    this->set_number_(this->night_start_, v);
-  } else if (key == "night_end") {
-    this->set_number_(this->night_end_, v);
-  } else if (key == "pulse_coal") {
-    this->set_number_(this->pulse_coal_, v);
-  } else if (key == "pulse_center") {
-    this->set_number_(this->pulse_center_, v);
-  } else if (key == "pulse_super") {
-    this->set_number_(this->pulse_super_, v);
+  } else if (number::Number *n = this->number_for_(key)) {
+    this->set_number_(n, v);
   } else if (key == "hold") {
     if (value == "1") {
       this->hold_->turn_on();

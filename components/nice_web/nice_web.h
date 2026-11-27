@@ -82,6 +82,7 @@ class NiceWeb : public Component, public AsyncWebHandler {
   void handle_set_(AsyncWebServerRequest *request);
   void send_log_(AsyncWebServerRequest *request);
   void apply_(const std::string &key, const std::string &value);
+  number::Number *number_for_(const std::string &key) const;
   void set_number_(number::Number *n, float v);
   void on_niceness_(float v);
   void add_entry_(int8_t v, uint8_t src);
