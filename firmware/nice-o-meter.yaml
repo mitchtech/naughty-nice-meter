@@ -5,6 +5,8 @@
 #
 # Otherwise, on first boot the gauge opens a "Nice-O-Meter Setup" Wi-Fi network. Join it (a setup
 # page opens on most phones, or browse to 192.168.4.1), pick your Wi-Fi, and the gauge joins it.
+# Setup, and adding the gauge to Home Assistant, stay open for 30 minutes after power-up; unplug
+# the gauge and plug it back in to reopen them.
 #
 # Then browse to http://nice-o-meter.local/ (or the gauge's IP address). Choose a web PIN the
 # first time you change something; the gauge is open until you do.
@@ -33,9 +35,11 @@ esp32:
 
 logger:
 
-# No key here: Home Assistant provisions one when it adopts the gauge.
+# No key here: Home Assistant provisions one when it adopts the gauge. No reboot_timeout: a gauge
+# without Home Assistant never has an API client, and would otherwise restart every 15 minutes.
 api:
   encryption: {}
+  reboot_timeout: 0s
 
 # Once Home Assistant has set the API key, uploads from ESPHome need that key. http_request
 # installs the releases offered by the update entity below.
@@ -50,6 +54,14 @@ wifi:
 captive_portal:
 
 improv_serial:
+
+# The setup network, Improv, and Home Assistant adoption close 30 minutes after power-up unless
+# both Wi-Fi and the API key are set by then. On a gauge without Home Assistant this also stops
+# the open setup network from coming back whenever home Wi-Fi is down for a minute. Once Home
+# Assistant has set the key, ESPHome keeps that fallback; firmware uploads there still need the
+# web PIN.
+provisioning:
+  timeout: 30min
 
 # Lets the ESPHome dashboard adopt the gauge and keep its config in sync with this repository.
 dashboard_import:

@@ -91,9 +91,7 @@ void NiceWeb::setup() {
   this->apply_timezone_();
   this->build_state_();
 
-  auto *base = web_server_base::global_web_server_base;
-  base->add_handler(this);
-  base->init();
+  web_server_base::global_web_server_base->init();
 }
 
 void NiceWeb::dump_config() {
@@ -266,37 +264,47 @@ bool NiceWeb::pin_matches_(AsyncWebServerRequest *request) const {
   return request->arg("pin") == pin;
 }
 
-bool NiceWeb::canHandle(AsyncWebServerRequest *request) const {
+static bool setup_network_up() {
 #ifdef USE_CAPTIVE_PORTAL
-  // While the setup access point is up, the captive portal owns every request.
-  if (captive_portal::global_captive_portal != nullptr && captive_portal::global_captive_portal->is_active())
-    return false;
+  return captive_portal::global_captive_portal != nullptr && captive_portal::global_captive_portal->is_active();
+#else
+  return false;
 #endif
+}
+
+bool NiceWeb::canHandle(AsyncWebServerRequest *request) const {
   char buf[AsyncWebServerRequest::URL_BUF_SIZE];
   const StringRef url = request->url_to(buf);
+  if (request->method() == HTTP_POST && url == "/update") {
+    // Claim (and refuse) a firmware upload unless a PIN is set and matches; otherwise leave it
+    // to ESPHome's web OTA handler. This holds on the open setup network too.
+    std::string pin;
+    {
+      std::lock_guard<std::mutex> guard(this->lock_);
+      pin = this->pin_;
+    }
+    return pin.empty() || this->locked_out_() || request->arg("pin") != pin;
+  }
+  if (setup_network_up()) {
+    // Every page shows Wi-Fi setup; the captive portal keeps its scan list and save endpoints.
+    return request->method() == HTTP_GET && url != "/config.json" && url != "/wifisave";
+  }
   if (request->method() == HTTP_GET)
     return url == "/" || url == "/view" || url == "/api/state" || url == "/api/log";
-  if (request->method() == HTTP_POST) {
-    if (url == "/api/set")
-      return true;
-    if (url == "/update") {
-      // Claim (and refuse) a firmware upload unless a PIN is set and matches; otherwise
-      // leave it to ESPHome's web OTA handler.
-      std::string pin;
-      {
-        std::lock_guard<std::mutex> guard(this->lock_);
-        pin = this->pin_;
-      }
-      return pin.empty() || this->locked_out_() || request->arg("pin") != pin;
-    }
-  }
-  return false;
+  return request->method() == HTTP_POST && url == "/api/set";
 }
 
 void NiceWeb::handleRequest(AsyncWebServerRequest *request) {
   char buf[AsyncWebServerRequest::URL_BUF_SIZE];
   const StringRef url = request->url_to(buf);
 
+  if (request->method() == HTTP_GET && setup_network_up()) {
+    auto *rsp = request->beginResponse(200, "text/html", this->setup_page_, this->setup_page_len_);
+    rsp->addHeader("Content-Encoding", "gzip");
+    rsp->addHeader("Cache-Control", "no-store");
+    request->send(rsp);
+    return;
+  }
   if (url == "/" || url == "/view") {
     auto *rsp = request->beginResponse(200, "text/html", this->page_, this->page_len_);
     rsp->addHeader("Content-Encoding", "gzip");

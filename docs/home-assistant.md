@@ -11,6 +11,9 @@ shows "Nice-O-Meter discovered". Click **Add**. Home Assistant sets an encryptio
 as it adopts it, so from then on only Home Assistant (and ESPHome with that key) can talk to its
 API.
 
+Add it within **30 minutes of powering on the gauge**: after that the gauge stops accepting a
+new key until it is unplugged and plugged back in (Home Assistant reports "provisioning closed").
+
 If it is not discovered, add the **ESPHome** integration manually with the gauge's address
 (`nice-o-meter.local` or its IP address).
 

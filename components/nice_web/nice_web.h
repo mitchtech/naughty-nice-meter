@@ -58,10 +58,14 @@ class NiceWeb : public Component, public AsyncWebHandler {
     this->page_ = data;
     this->page_len_ = len;
   }
+  void set_setup_page(const uint8_t *data, size_t len) {
+    this->setup_page_ = data;
+    this->setup_page_len_ = len;
+  }
   void add_timezone(const time::ParsedTimezone &tz) { this->timezones_.push_back(tz); }
 
-  // After Wi-Fi starts, and before ESPHome's web OTA handler registers (AFTER_WIFI), so this
-  // handler sees POST /update first and can refuse it without the PIN.
+  // The request handler itself is registered from generated code, before any component's
+  // setup(), so it comes ahead of the captive portal and ESPHome's web OTA handler.
   float get_setup_priority() const override { return setup_priority::WIFI - 1.0f; }
   void setup() override;
   void loop() override;
@@ -103,6 +107,8 @@ class NiceWeb : public Component, public AsyncWebHandler {
   time::RealTimeClock *time_{nullptr};
   const uint8_t *page_{nullptr};
   size_t page_len_{0};
+  const uint8_t *setup_page_{nullptr};
+  size_t setup_page_len_{0};
   std::vector<time::ParsedTimezone> timezones_;
   int applied_tz_{-1};
 

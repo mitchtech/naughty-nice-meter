@@ -78,7 +78,8 @@ curl -d "pin=1234&key=nudge&value=1" http://nice-o-meter.local/api/set
 ## `POST /update`
 
 ESPHome's firmware upload (multipart, field `update`), guarded by the PIN as a query parameter:
-`/update?pin=1234`. Refused with 401 when no PIN is set or the PIN is wrong.
+`/update?pin=1234`. Refused with 401 when no PIN is set or the PIN is wrong, including on the
+setup network.
 
 ## Pages
 
@@ -86,3 +87,5 @@ ESPHome's firmware upload (multipart, field `update`), guarded by the PIN as a q
 |---|---|
 | `/` | The full web page |
 | `/view` | Read-only gauge for displays |
+
+While the setup network is up, every page is the Wi-Fi setup page, and the API is not served.

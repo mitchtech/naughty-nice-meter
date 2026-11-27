@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nice-O-Meter setup</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1d2321;--muted:#5d6763;--line:#e2ddd4;--accent:#b3261e;--ok:#2e7d32;--btn:#efe9df;--go:#2e7d32;--go-ink:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#121614;--card:#1b211f;--ink:#eef2ef;--muted:#9aa6a1;--line:#2c3532;--accent:#ef5350;--ok:#66bb6a;--btn:#25302c;--go:#388e3c;--go-ink:#fff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;align-items:center;gap:12px;padding-top:4px}
+header svg{width:56px;height:auto;flex:none}
+h1{font-size:1.35rem;margin:0}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:1rem;margin:0 0 10px;color:var(--muted);font-weight:600}
+p{margin:0 0 10px}
+p:last-child{margin-bottom:0}
+.note{font-size:.88rem;color:var(--muted)}
+#nets{list-style:none;margin:0;padding:0}
+#nets li{border-bottom:1px solid var(--line)}
+#nets li:last-child{border-bottom:0}
+#nets button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:11px 4px;cursor:pointer;min-height:44px}
+#nets button:focus-visible{outline:2px solid var(--ink);border-radius:8px}
+#nets .ssid{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nets li.sel .ssid{font-weight:700}
+#nets li.sel{background:var(--btn);border-radius:8px}
+.bars{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.bars i{width:4px;background:var(--line);border-radius:1px}
+.bars i.on{background:var(--ink)}
+.lock{font-size:.8rem;color:var(--muted)}
+.searching{color:var(--muted);padding:8px 0}
+label{display:block;font-size:.9rem;color:var(--muted);margin:12px 0 4px}
+input{font:inherit;color:inherit;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px}
+.pw{display:flex;gap:8px}
+.pw input{flex:1}
+button{font:inherit;color:inherit;background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}
+button.go{width:100%;margin-top:16px;background:var(--go);color:var(--go-ink);border-color:var(--go);font-weight:600;font-size:1.05rem}
+button:disabled{opacity:.6;cursor:default}
+.link{all:unset;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.9rem;margin-top:10px;display:inline-block}
+.err{color:var(--accent);font-size:.9rem;min-height:1.3em;margin:8px 0 0}
+ol{margin:0;padding-left:1.3em}
+ol li{margin:0 0 12px}
+ol li:last-child{margin-bottom:0}
+.addr{display:flex;gap:8px;align-items:center;margin-top:6px}
+.addr code{flex:1;min-width:0;font:600 1.05rem ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;white-space:nowrap;overflow-x:auto;user-select:all}
+.pulse{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:#1e88e5;vertical-align:middle;animation:p 1.6s ease-in-out infinite}
+@keyframes p{50%{opacity:.25}}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 120 70" aria-hidden="true">
+      <path d="M14.0 58.8A46 46 0 0 1 22.1 33.9" fill="none" stroke="#c62828" stroke-width="10"/>
+      <path d="M23.5 32.0A46 46 0 0 1 44.6 16.6" fill="none" stroke="#ef6c00" stroke-width="10"/>
+      <path d="M46.9 15.9A46 46 0 0 1 73.1 15.9" fill="none" stroke="#f9c74f" stroke-width="10"/>
+      <path d="M75.4 16.6A46 46 0 0 1 96.5 32.0" fill="none" stroke="#8bc34a" stroke-width="10"/>
+      <path d="M97.9 33.9A46 46 0 0 1 106.0 58.8" fill="none" stroke="#2e7d32" stroke-width="10"/>
+      <line x1="60" y1="60" x2="81.2" y2="26.1" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="60" cy="60" r="5" fill="currentColor"/>
+    </svg>
+    <div>
+      <h1>Set up your Nice-O-Meter</h1>
+      <p class="sub">Connect it to your home Wi&#8209;Fi. This takes about a minute.</p>
+    </div>
+  </header>
+
+  <section id="pick" class="card">
+    <h2>1. Choose your Wi&#8209;Fi network</h2>
+    <ul id="nets"></ul>
+    <p id="searching" class="searching">Looking for networks...</p>
+    <button type="button" id="other" class="link">My network isn't listed</button>
+    <form id="form" autocomplete="off">
+      <div id="ssid-row" class="hide">
+        <label for="ssid">Network name</label>
+        <input id="ssid" maxlength="32" autocapitalize="off" spellcheck="false">
+      </div>
+      <h2 style="margin-top:16px">2. Enter its password</h2>
+      <div class="pw">
+        <input id="psk" type="password" maxlength="64" placeholder="Wi-Fi password" aria-label="Wi-Fi password">
+        <button type="button" id="show">Show</button>
+      </div>
+      <p class="note" style="margin-top:8px">The gauge works with 2.4 GHz Wi&#8209;Fi only. Leave the password empty for an open network.</p>
+      <button class="go" id="go">Connect</button>
+      <p id="err" class="err" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="done" class="card hide" aria-live="polite">
+    <h2>Joining <span id="d-ssid"></span></h2>
+    <p>Your gauge is connecting now. This setup network closes in a few seconds, and your phone
+      should go back to its usual Wi&#8209;Fi.</p>
+    <ol>
+      <li>Make sure your phone is back on <b id="d-ssid2"></b>.</li>
+      <li>Watch the light on the gauge. A <span class="pulse"></span> blue pulse means it is still
+        connecting; a steady zone color means it is on your Wi&#8209;Fi.</li>
+      <li>Open your gauge:
+        <div class="addr"><code id="d-url"></code><button type="button" id="copy">Copy</button></div>
+        <span class="note">Bookmark it, or add it to your home screen.</span></li>
+    </ol>
+  </section>
+
+  <section id="help" class="card hide">
+    <h2>If something goes wrong</h2>
+    <p><b>Still pulsing blue after two minutes?</b> The password was probably wrong. Join
+      <b style="white-space:nowrap">Nice-O-Meter Setup</b> again and retry. If that network is gone, unplug the gauge for a
+      few seconds and plug it back in.</p>
+    <p><b>The address won't open?</b> Some phones don't support <code>.local</code> names. Look
+      for <b id="d-name"></b> in your router's list of devices and open its address instead.</p>
+    <p><b>Using Home Assistant?</b> It finds the gauge on its own: look under Settings &gt;
+      Devices &amp; services.</p>
+  </section>
+
+  <p class="note" id="foot">Setup stays open for 30 minutes after the gauge is plugged in.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let name = "nice-o-meter", chosen = "";
+
+function bars(rssi) {
+  const n = rssi >= -55 ? 4 : rssi >= -65 ? 3 : rssi >= -75 ? 2 : 1;
+  return '<span class="bars" aria-label="signal ' + n + ' of 4">' +
+    [6, 9, 12, 14].map((h, i) => '<i style="height:' + h + 'px"' + (i < n ? ' class="on"' : "") + "></i>").join("") + "</span>";
+}
+
+function pick(ssid, li) {
+  chosen = ssid;
+  $("ssid").value = ssid;
+  document.querySelectorAll("#nets li").forEach(x => x.classList.toggle("sel", x === li));
+  $("err").textContent = "";
+  $("psk").focus();
+}
+
+function render(aps) {
+  const list = $("nets");
+  list.textContent = "";
+  for (const ap of aps) {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = bars(ap.rssi) + '<span class="ssid"></span>' + (ap.lock ? '<span class="lock">locked</span>' : "");
+    b.querySelector(".ssid").textContent = ap.ssid;
+    b.onclick = () => pick(ap.ssid, li);
+    if (ap.ssid === chosen) li.className = "sel";
+    li.appendChild(b);
+    list.appendChild(li);
+  }
+}
+
+async function scan() {
+  try {
+    const r = await fetch("/config.json", {cache: "no-store"});
+    const c = await r.json();
+    if (c.name) name = c.name;
+    // The first entry is a placeholder; the same name can appear once per access point.
+    const best = new Map();
+    for (const ap of (c.aps || []).slice(1)) {
+      if (!ap.ssid) continue;
+      const prev = best.get(ap.ssid);
+      if (!prev || ap.rssi > prev.rssi) best.set(ap.ssid, ap);
+    }
+    const aps = [...best.values()].sort((a, b) => b.rssi - a.rssi);
+    if (aps.length) {
+      $("searching").classList.add("hide");
+      render(aps);
+    }
+  } catch (e) { /* keep the last list */ }
+}
+
+$("other").onclick = () => {
+  $("ssid-row").classList.remove("hide");
+  chosen = "";
+  document.querySelectorAll("#nets li").forEach(x => x.classList.remove("sel"));
+  $("ssid").value = "";
+  $("ssid").focus();
+};
+
+$("show").onclick = () => {
+  const p = $("psk"), hidden = p.type === "password";
+  p.type = hidden ? "text" : "password";
+  $("show").textContent = hidden ? "Hide" : "Show";
+};
+
+$("form").onsubmit = async ev => {
+  ev.preventDefault();
+  const ssid = $("ssid").value;
+  const psk = $("psk").value;
+  if (!ssid) { $("err").textContent = "Choose a network first."; return; }
+  if (psk && psk.length < 8) { $("err").textContent = "Wi-Fi passwords are at least 8 characters."; return; }
+  $("go").disabled = true;
+  $("err").textContent = "";
+  try {
+    const r = await fetch("/wifisave?ssid=" + encodeURIComponent(ssid) + "&psk=" + encodeURIComponent(psk), {cache: "no-store"});
+    if (!r.ok) throw new Error();
+  } catch (e) {
+    $("go").disabled = false;
+    $("err").textContent = "The gauge didn't get that. Check you're still on Nice-O-Meter Setup and try again.";
+    return;
+  }
+  clearInterval(timer);
+  $("d-ssid").textContent = $("d-ssid2").textContent = ssid;
+  $("d-url").textContent = name + ".local";
+  $("d-name").textContent = name;
+  $("pick").classList.add("hide");
+  $("done").classList.remove("hide");
+  $("help").classList.remove("hide");
+  $("foot").classList.add("hide");
+  window.scrollTo(0, 0);
+};
+
+$("copy").onclick = async () => {
+  const text = "http://" + $("d-url").textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const range = document.createRange();
+    range.selectNodeContents($("d-url"));
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    try { document.execCommand("copy"); } catch (e2) { /* the text stays selected for a manual copy */ }
+  }
+  $("copy").textContent = "Copied";
+  setTimeout(() => { $("copy").textContent = "Copy"; }, 2000);
+};
+
+scan();
+const timer = setInterval(scan, 4000);
+</script>
+</body>
+</html>

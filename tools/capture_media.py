@@ -67,6 +67,17 @@ def main():
             page.screenshot(path=OUT / "web-ui-phone.png")
             page.close()
 
+            # Wi-Fi setup, as a phone sees it on the setup network: network list, then the hand-off.
+            page = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+            page.goto(BASE + "/setup")
+            page.get_by_text("Whoville Home").click()
+            page.fill("#psk", "correct-horse-battery")
+            page.screenshot(path=OUT / "setup-wifi.png")
+            page.click("#go")
+            page.wait_for_selector("#done:not(.hide)")
+            page.screenshot(path=OUT / "setup-joining.png")
+            page.close()
+
             # Wiring diagram as PNG, for listing sites that take no SVG.
             page = browser.new_page(viewport={"width": 760, "height": 600}, device_scale_factor=2)
             page.goto(BASE + "/repo/docs/diagrams/wiring.svg")
@@ -93,7 +104,8 @@ def main():
             browser.close()
     finally:
         mock.terminate()
-    for f in ("web-ui-desktop.png", "web-ui-phone.png", "web-ui-view.png", "wiring.png", "needle-sweep.gif"):
+    for f in ("web-ui-desktop.png", "web-ui-phone.png", "web-ui-view.png", "setup-wifi.png", "setup-joining.png",
+              "wiring.png", "needle-sweep.gif"):
         print(f"{f}: {(OUT / f).stat().st_size // 1024} KB")
 
 

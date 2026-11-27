@@ -3,14 +3,16 @@
 The page (index.html, gzipped into flash at build time) is open to view. Every change goes
 through POST /api/set and needs the web PIN, which is checked on the device. The component
 also keeps a small logbook of niceness changes in flash, applies the selected time zone, and
-guards ESPHome's web firmware upload (/update) with the same PIN.
+guards ESPHome's web firmware upload (/update) with the same PIN. While the Wi-Fi setup network
+is up it serves its own setup page (setup.html) in place of ESPHome's stock captive portal page.
 """
 
 import gzip
 from pathlib import Path
 
 import esphome.codegen as cg
-from esphome.components import number, select, switch, text, time
+from esphome.components import number, select, switch, text, time, web_server_base
+from esphome.components.web_server_base import CONF_WEB_SERVER_BASE_ID
 import esphome.config_validation as cv
 from esphome.const import CONF_ID
 from esphome.core import CORE, HexInt
@@ -32,6 +34,7 @@ CONF_PIN_TEXT = "pin_text"
 CONF_TIMEZONE_SELECT = "timezone_select"
 CONF_TIME_ID = "time_id"
 CONF_RAW_DATA_ID = "raw_data_id"
+CONF_SETUP_DATA_ID = "setup_data_id"
 
 nice_web_ns = cg.esphome_ns.namespace("nice_web")
 NiceWeb = nice_web_ns.class_("NiceWeb", cg.Component)
@@ -40,6 +43,8 @@ CONFIG_SCHEMA = cv.Schema(
     {
         cv.GenerateID(): cv.declare_id(NiceWeb),
         cv.GenerateID(CONF_RAW_DATA_ID): cv.declare_id(cg.uint8),
+        cv.GenerateID(CONF_SETUP_DATA_ID): cv.declare_id(cg.uint8),
+        cv.GenerateID(CONF_WEB_SERVER_BASE_ID): cv.use_id(web_server_base.WebServerBase),
         cv.Required(CONF_NICENESS): cv.use_id(number.Number),
         cv.Required(CONF_ZONE): cv.use_id(select.Select),
         cv.Required(CONF_LED_BRIGHTNESS): cv.use_id(number.Number),
@@ -84,11 +89,22 @@ async def to_code(config):
     ):
         cg.add(getattr(var, setter)(await cg.get_variable(config[key])))
 
-    # The page, gzipped into flash.
-    page = (Path(__file__).parent / "index.html").read_bytes()
-    data = gzip.compress(page, compresslevel=9, mtime=0)
-    arr = cg.progmem_array(config[CONF_RAW_DATA_ID], [HexInt(b) for b in data])
-    cg.add(var.set_page(arr, len(data)))
+    # Registered here, ahead of every component's setup(), so the handler comes before the
+    # captive portal (which would otherwise answer every request on the setup network with
+    # ESPHome's stock page) and before ESPHome's web OTA handler (so uploads need the PIN).
+    base = await cg.get_variable(config[CONF_WEB_SERVER_BASE_ID])
+    cg.add(base.add_handler(var))
+
+    # The pages, gzipped into flash: the gauge page, and the Wi-Fi setup page served while the
+    # setup network is up.
+    for name, data_id, setter in (
+        ("index.html", CONF_RAW_DATA_ID, "set_page"),
+        ("setup.html", CONF_SETUP_DATA_ID, "set_setup_page"),
+    ):
+        page = (Path(__file__).parent / name).read_bytes()
+        data = gzip.compress(page, compresslevel=9, mtime=0)
+        arr = cg.progmem_array(config[data_id], [HexInt(b) for b in data])
+        cg.add(getattr(var, setter)(arr, len(data)))
 
     # Each time zone option is converted to ESPHome's parsed form here, because the firmware
     # has no POSIX TZ parser at runtime. The option names are IANA keys such as
