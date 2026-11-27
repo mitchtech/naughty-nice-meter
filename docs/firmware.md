@@ -99,6 +99,15 @@ digits), which is checked on the device.
 Settings > Firmware update accepts an `.ota.bin` file from a release. It needs a PIN. With Home
 Assistant, the **Firmware update** entity offers new releases directly.
 
+### Network firmware updates
+
+The kit accepts ESPHome's own network updates (port 3232) **without a password**, so anyone on
+your network with ESPHome can flash the gauge. The PIN guards only the web page's upload. A
+password cannot ship in a public firmware, because every gauge would share it. To close this,
+flash [your own config](#your-own-config) with an OTA password; after that, update with ESPHome.
+
+The **Nice-O-Meter Setup** network is also open, but only while the gauge has no Wi-Fi saved.
+
 ## Status LED
 
 | LED | Meaning |
