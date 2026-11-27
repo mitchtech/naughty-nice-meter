@@ -118,7 +118,7 @@ number:
     mode: box
     optimistic: true
     restore_value: true
-    initial_value: 700    # about -72 deg on a nominal servo; calibrate outward to the COAL end
+    initial_value: 2300   # about 72 deg from center on a nominal servo; COAL is the high-pulse side as built
     set_action:
       - lambda: if (!id(assembly_hold).state) id(needle).write((x - 1500.0f) / 1000.0f);
   - platform: template
@@ -148,7 +148,7 @@ number:
     mode: box
     optimistic: true
     restore_value: true
-    initial_value: 2300   # about +72 deg on a nominal servo; calibrate outward to SUPER NICE
+    initial_value: 650    # about 77 deg the other way; calibrate each end outward in small steps
     set_action:
       - lambda: if (!id(assembly_hold).state) id(needle).write((x - 1500.0f) / 1000.0f);
 

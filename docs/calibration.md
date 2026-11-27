@@ -8,8 +8,8 @@ Use the web page (**Settings > Calibration**) or the matching Home Assistant ent
 | Setting | Default | What it sets |
 |---|---|---|
 | Pulse at center | 1500 us | Needle straight up (niceness 0) |
-| Pulse at Coal end | 700 us | Needle on the COAL end (niceness -10) |
-| Pulse at Super Nice end | 2300 us | Needle on the SUPER NICE end (niceness +10) |
+| Pulse at Coal end | 2300 us | Needle on the COAL end (niceness -10) |
+| Pulse at Super Nice end | 650 us | Needle on the SUPER NICE end (niceness +10) |
 | Assembly hold | off | Parks the servo at 1500 us so the horn can be fitted straight up |
 
 Each pulse setting moves the needle live while you change it.
@@ -24,8 +24,11 @@ Each pulse setting moves the needle live while you change it.
 **Approach the ends slowly.** The needle clears the case to about +/-84 degrees and there are no
 end stops; driving past that can bend the needle or pop it off its press fit.
 
-**Needle runs backward?** Some servos turn the other way. Swap the Coal and Super Nice values: a
-Coal pulse above the center pulse is fine.
+The defaults suit the printed gauge, where the servo sits so that a longer pulse turns the needle
+toward COAL.
+
+**Needle runs backward?** Some servos turn the other way. Swap the Coal and Super Nice values:
+either end can be the one above the center pulse.
 
 The servo releases its signal 1 second after each move, so it does not hum or jitter while it
 waits.
