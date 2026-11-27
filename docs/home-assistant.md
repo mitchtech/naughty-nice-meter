@@ -32,6 +32,10 @@ Keep the device name **Nice-O-Meter** so the entity IDs match the package and da
 | `sensor.nice_o_meter_wi_fi_signal`, `..._uptime`, `..._firmware_version`, `..._ip_address` | Diagnostics |
 | `button.nice_o_meter_restart` | Restart |
 
+The web PIN entity's state is the PIN itself. Home Assistant hides it in the entity's input box,
+but anyone who can read states in Home Assistant (history, the developer tools, the REST API) can
+see it. Changes from Home Assistant never need the PIN.
+
 ## 2. Install the package
 
 [`home-assistant/packages/nice_o_meter.yaml`](../home-assistant/packages/nice_o_meter.yaml) adds:
