@@ -61,8 +61,16 @@ captive_portal:
 ## First boot and Wi-Fi
 
 If no Wi-Fi is set, the gauge opens a **Nice-O-Meter Setup** network. Join it from a phone; a
-setup page opens (or browse to `192.168.4.1`). Pick your network and the gauge joins it. The
-status LED pulses blue while Wi-Fi is down.
+setup page opens (or browse to `192.168.4.1`). Pick your network, enter its password, and tap
+**Connect**. The page then says where to find the gauge (`http://nice-o-meter.local`), and the
+setup network closes as the gauge joins your Wi-Fi. The status LED pulses blue until it is
+connected, then shows the zone color.
+
+<img src="images/setup-wifi.png" alt="Choosing a network" width="300"> <img src="images/setup-joining.png" alt="After Connect" width="300">
+
+Setup is open for **30 minutes after the gauge is powered on**. That window also covers adding the
+gauge to Home Assistant, and it closes early once both are done. Missed it? Unplug the gauge for a
+few seconds and plug it back in.
 
 ![First-boot setup](diagrams/first-boot.svg)
 
@@ -106,7 +114,11 @@ your network with ESPHome can flash the gauge. The PIN guards only the web page'
 password cannot ship in a public firmware, because every gauge would share it. To close this,
 flash [your own config](#your-own-config) with an OTA password; after that, update with ESPHome.
 
-The **Nice-O-Meter Setup** network is also open, but only while the gauge has no Wi-Fi saved.
+The **Nice-O-Meter Setup** network is open (it has no password). It appears during the setup
+window after power-on, and on a gauge added to Home Assistant also whenever home Wi-Fi is down
+for a minute, which is ESPHome's standard fallback. Someone in range could use it to point the
+gauge at a different Wi-Fi network, but firmware uploads there still need the web PIN, and with
+no PIN set they are refused.
 
 ## Status LED
 

@@ -2,8 +2,9 @@
 """A stand-in for the gauge's web server, for screenshots, the site demo, and page development.
 
 Serves components/nice_web/index.html at / and /view with a fake JSON API that behaves like the
-device (state, logbook, PIN, nudges, zones, settings). Files under the repository are served at
-/repo/<path>.
+device (state, logbook, PIN, nudges, zones, settings). The Wi-Fi setup page (setup.html) is at
+/setup, with the captive portal's /config.json scan list and /wifisave. Files under the repository
+are served at /repo/<path>.
 
     python3 tools/web_ui_mock.py [--port 8765] [--pin 1234] [--niceness -3]
 
@@ -21,6 +22,13 @@ from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "components" / "nice_web" / "index.html"
+SETUP_PAGE = ROOT / "components" / "nice_web" / "setup.html"
+# What the captive portal's /config.json returns: a placeholder entry, then one per access point.
+SCAN = {"mac": "AA:BB:CC:DD:EE:FF", "name": "nice-o-meter",
+        "aps": [{}, {"ssid": "Whoville Home", "rssi": -52, "lock": 1},
+                {"ssid": "Whoville Home", "rssi": -71, "lock": 1},
+                {"ssid": "Mt. Crumpit Guest", "rssi": -66, "lock": 0},
+                {"ssid": "Sleigh Garage", "rssi": -79, "lock": 1}]}
 ZONES = ["Coal", "Naughty", "OK", "Nice", "Super Nice"]
 CENTER = {"Coal": -8, "Naughty": -4, "OK": 0, "Nice": 4, "Super Nice": 8}
 TIMEZONES = ["Pacific/Honolulu", "America/Anchorage", "America/Los_Angeles", "America/Phoenix",
@@ -106,6 +114,12 @@ def make_handler(gauge: Gauge):
                 self.send(200, PAGE.read_bytes(), "text/html")
             elif u.path == "/api/state":
                 self.send(200, json.dumps(gauge.snapshot("full" in parse_qs(u.query))).encode())
+            elif u.path == "/setup":
+                self.send(200, SETUP_PAGE.read_bytes(), "text/html")
+            elif u.path == "/config.json":
+                self.send(200, json.dumps(SCAN).encode())
+            elif u.path == "/wifisave":
+                self.send(200, b"Saved. Connecting...", "text/plain")
             elif u.path == "/api/log":
                 self.send(200, json.dumps(gauge.log[-200:]).encode())
             elif u.path.startswith("/repo/"):

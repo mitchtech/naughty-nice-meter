@@ -13,9 +13,9 @@ Printables, MakerWorld, and Thingiverse. `CLAUDE.md` is a link to this file.
 | `hardware/tools/print_part.py` | Build tool (copy of the author's print-part skill) |
 | `hardware/build.sh` | Rebuilds every print output |
 | `hardware/whoville-small*/` | Build outputs: STL, 3MF, previews, reports, params |
-| `firmware/nice-o-meter.yaml` | Public kit: no credentials, captive portal, Improv, API key provisioned by HA |
+| `firmware/nice-o-meter.yaml` | Public kit: no credentials, captive portal, Improv, API key provisioned by HA, 30-minute provisioning window, no API reboot timeout |
 | `firmware/core.yaml` | Shared gauge package (servo, zones, LED, night hours, time zone, PIN) |
-| `components/nice_web/` | ESPHome component: web page (`index.html`), JSON API, PIN, logbook |
+| `components/nice_web/` | ESPHome component: web page (`index.html`), Wi-Fi setup page (`setup.html`), JSON API, PIN, logbook |
 | `home-assistant/` | Package and stand-alone dashboard |
 | `docs/` | Guides; `docs/diagrams/*.mmd` render to SVG; `docs/images/` holds renders and screenshots |
 | `tools/` | `web_ui_mock.py`, `capture_media.py`, `render_previews.py`, `render_diagrams.sh` |

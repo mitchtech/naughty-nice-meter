@@ -1,10 +1,10 @@
 flowchart TD
     power["Power on"] --> wifi{"Wi-Fi<br/>saved?"}
     wifi -->|"yes"| join["Join Wi-Fi"]
-    wifi -->|"no"| ap["Open the<br/>Nice-O-Meter Setup network"]
+    wifi -->|"no"| ap["Open Nice-O-Meter Setup<br/>for 30 min after power-on"]
     usb["Browser flash page:<br/>set Wi-Fi over USB (Improv)"] --> join
     ap --> portal["Phone joins, setup page<br/>opens at 192.168.4.1"]
     portal -->|"pick network,<br/>enter password"| join
     join --> ready["Gauge online:<br/>nice-o-meter.local"]
     ready --> web["Web page<br/>(choose a PIN)"]
-    ready --> ha["Home Assistant<br/>discovers it"]
+    ready --> ha["Home Assistant discovers<br/>it; add within 30 min"]
