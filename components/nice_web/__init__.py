@@ -2,7 +2,8 @@
 
 The page (index.html, gzipped into flash at build time) is open to view. Every change goes
 through POST /api/set and needs the web PIN, which is checked on the device. The component
-also keeps a small logbook of niceness changes in flash, applies the selected time zone, and
+also keeps a small logbook of niceness changes in flash, applies the selected time zone, runs the optional daily
+reset to OK, and
 guards ESPHome's web firmware upload (/update) with the same PIN. While the Wi-Fi setup network
 is up it serves its own setup page (setup.html) in place of ESPHome's stock captive portal page.
 """
@@ -30,6 +31,8 @@ CONF_PULSE_COAL = "pulse_coal"
 CONF_PULSE_CENTER = "pulse_center"
 CONF_PULSE_SUPER = "pulse_super"
 CONF_ASSEMBLY_HOLD = "assembly_hold"
+CONF_DAILY_RESET = "daily_reset"
+CONF_RESET_HOUR = "reset_hour"
 CONF_PIN_TEXT = "pin_text"
 CONF_TIMEZONE_SELECT = "timezone_select"
 CONF_TIME_ID = "time_id"
@@ -54,6 +57,8 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Required(CONF_PULSE_CENTER): cv.use_id(number.Number),
         cv.Required(CONF_PULSE_SUPER): cv.use_id(number.Number),
         cv.Required(CONF_ASSEMBLY_HOLD): cv.use_id(switch.Switch),
+        cv.Required(CONF_DAILY_RESET): cv.use_id(switch.Switch),
+        cv.Required(CONF_RESET_HOUR): cv.use_id(number.Number),
         cv.Required(CONF_PIN_TEXT): cv.use_id(text.Text),
         cv.Required(CONF_TIMEZONE_SELECT): cv.use_id(select.Select),
         cv.Required(CONF_TIME_ID): cv.use_id(time.RealTimeClock),
@@ -83,6 +88,8 @@ async def to_code(config):
         (CONF_PULSE_CENTER, "set_pulse_center"),
         (CONF_PULSE_SUPER, "set_pulse_super"),
         (CONF_ASSEMBLY_HOLD, "set_assembly_hold"),
+        (CONF_DAILY_RESET, "set_daily_reset"),
+        (CONF_RESET_HOUR, "set_reset_hour"),
         (CONF_PIN_TEXT, "set_pin_text"),
         (CONF_TIMEZONE_SELECT, "set_timezone_select"),
         (CONF_TIME_ID, "set_time"),

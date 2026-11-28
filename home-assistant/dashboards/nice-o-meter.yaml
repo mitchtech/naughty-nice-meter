@@ -327,6 +327,10 @@ views:
         name: LED night ends (hour)
       - entity: select.nice_o_meter_time_zone
         name: Time zone
+      - entity: switch.nice_o_meter_daily_reset_to_ok
+        name: Daily reset to OK
+      - entity: number.nice_o_meter_daily_reset_hour
+        name: Daily reset hour
       - entity: text.nice_o_meter_web_pin
         name: Web PIN
       - entity: update.nice_o_meter_firmware_update

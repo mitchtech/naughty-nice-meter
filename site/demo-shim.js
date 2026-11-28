@@ -10,7 +10,7 @@
   const boot = Date.now();
   const now = () => Math.floor(Date.now() / 1000);
   const state = {n: 4, led: 20, led_max: 40, night_start: 22, night_end: 7, pulse_coal: 2300,
-    pulse_center: 1450, pulse_super: 650, hold: false, tz: "America/New_York", clock: true, ha: true,
+    pulse_center: 1450, pulse_super: 650, reset_hour: 0, daily_reset: false, hold: false, tz: "America/New_York", clock: true, ha: true,
     name: "Nice-O-Meter (demo)", version: "2026.10.2", release: "demo"};
   let pin = "";
   const log = [[-6.8, 0, 2], [-6.2, 2, 1], [-5.5, 3, 1], [-4.9, 4, 0], [-4.1, 2, 1], [-3.6, -1, 0],
@@ -30,9 +30,10 @@
     }
     if (key === "zone") return value in CENTER ? setValue("niceness", CENTER[value]) : 400;
     if (key === "tz") { if (!TZ.includes(value)) return 400; state.tz = value; return 200; }
-    if (key === "hold") { state.hold = value === "1"; return 200; }
+    if (key === "hold" || key === "daily_reset") { state[key] = value === "1"; return 200; }
     if (key === "pin") { pin = value; return 200; }
-    if (["led", "night_start", "night_end", "pulse_coal", "pulse_center", "pulse_super"].includes(key)) {
+    if (["led", "night_start", "night_end", "reset_hour", "pulse_coal", "pulse_center", "pulse_super"]
+      .includes(key)) {
       if (!Number.isFinite(v)) return 400;
       state[key] = v;
       return 200;

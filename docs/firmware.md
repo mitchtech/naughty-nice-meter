@@ -84,8 +84,8 @@ between subnets or VLANs).
 | Gauge | The needle, zone, a message for the zone, and a countdown to Christmas |
 | Adjust | Naughtier -1 / Nicer +1, a slider from -10 to +10, and one button per zone |
 | Last 7 days | A chart of niceness over the week, drawn from the logbook |
-| Logbook | The last changes, with when and where each came from (Web, Home Assistant, or a restart) |
-| Settings | LED brightness, night hours, time zone, calibration, PIN, and firmware upload |
+| Logbook | The last changes, with when and where each came from (Web, Home Assistant, a restart, or the daily reset) |
+| Settings | LED brightness, night hours, time zone, daily reset, calibration, PIN, and firmware upload |
 | `/view` | The gauge alone, with no controls: for a TV, a tablet on the wall, or sharing |
 
 ![Web page](images/web-ui-desktop.png)
@@ -133,6 +133,14 @@ start and end to the same hour to keep the LED on all night. The clock comes fro
 (NTP), so night hours work without Home Assistant; pick your time zone in the same place.
 
 ![LED states](diagrams/led-states.svg)
+
+## Daily reset
+
+Turn on Settings > Daily reset > **Reset to OK every day** to send the needle back to 0 (OK) once a
+day. It happens when the gauge's clock reaches the chosen hour, midnight by default, in the
+selected time zone, and the logbook shows it as "Daily reset". It is off until you turn it on. The
+gauge has to be on, with the time set, at that hour: a gauge that is unplugged then skips that
+day's reset. Pick an hour other than 2:00 where clocks change for daylight saving time.
 
 ## Home Assistant
 

@@ -49,7 +49,8 @@ class Gauge:
     def __init__(self, niceness: int, pin: str):
         self.boot = time.time()
         self.state = {"n": niceness, "led": 20, "led_max": 40, "night_start": 22, "night_end": 7,
-                      "pulse_coal": 2300, "pulse_center": 1450, "pulse_super": 650, "hold": False,
+                      "pulse_coal": 2300, "pulse_center": 1450, "pulse_super": 650, "reset_hour": 0,
+                      "daily_reset": False, "hold": False,
                       "tz": "America/New_York", "clock": True, "ha": True, "name": "Nice-O-Meter",
                       "version": "2026.10.2", "release": "1.0.0"}
         self.pin = pin
@@ -82,11 +83,12 @@ class Gauge:
                 if value not in TIMEZONES:
                     return 400
                 st["tz"] = value
-            elif key == "hold":
-                st["hold"] = value == "1"
+            elif key in ("hold", "daily_reset"):
+                st[key] = value == "1"
             elif key == "pin":
                 self.pin = value
-            elif key in ("led", "night_start", "night_end", "pulse_coal", "pulse_center", "pulse_super"):
+            elif key in ("led", "night_start", "night_end", "pulse_coal", "pulse_center", "pulse_super",
+                         "reset_hour"):
                 st[key] = int(float(value))
             else:
                 return 400

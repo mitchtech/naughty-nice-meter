@@ -7,6 +7,7 @@
 #   servo_pin, led_pin, led_power_pin, led_ground_pin   GPIOs (defaults below)
 #   timezone            initial time zone, one of the Time zone options below
 #   night_start_hour, night_end_hour   initial LED night hours (settable later)
+#   reset_hour          initial hour for the daily reset to OK, when it is turned on
 #   web_pin             initial web PIN, 4-8 digits, or "" to choose one in the browser
 #   nice_web_source     where the nice_web component comes from: this repository on GitHub at
 #                       the release tag (default), or a local path such as ../components when
@@ -35,6 +36,7 @@ substitutions:
   timezone: America/New_York
   night_start_hour: "22"
   night_end_hour: "7"
+  reset_hour: "0"
   web_pin: ""
   nice_web_source: github://mitchtech/naughty-nice-meter@v1.0.0
 
@@ -195,6 +197,21 @@ number:
     restore_value: true
     initial_value: ${night_end_hour}
 
+  # With Daily reset to OK on, niceness returns to 0 when the clock reaches this hour
+  # (24 h clock, local time). nice_web does the reset.
+  - platform: template
+    id: reset_hour
+    name: Daily reset hour
+    icon: mdi:clock-outline
+    entity_category: config
+    min_value: 0
+    max_value: 23
+    step: 1
+    mode: box
+    optimistic: true
+    restore_value: true
+    initial_value: ${reset_hour}
+
 select:
   - platform: template
     id: zone
@@ -314,6 +331,14 @@ switch:
       - script.execute:
           id: move_to_niceness
           n: !lambda "return id(niceness).state;"
+  # Returns niceness to 0 (OK) every day at the Daily reset hour. Off by default.
+  - platform: template
+    id: daily_reset
+    name: Daily reset to OK
+    icon: mdi:restore
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
 
 light:
   - platform: esp32_rmt_led_strip
@@ -338,6 +363,8 @@ nice_web:
   pulse_center: pulse_center
   pulse_super: pulse_super
   assembly_hold: assembly_hold
+  daily_reset: daily_reset
+  reset_hour: reset_hour
   pin_text: web_pin
   timezone_select: tz_select
   time_id: sntp_time

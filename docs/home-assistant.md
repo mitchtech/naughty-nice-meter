@@ -29,7 +29,8 @@ Keep the device name **Nice-O-Meter** so the entity IDs match the package and da
 | `number.nice_o_meter_pulse_at_center`, `..._pulse_at_coal_end`, `..._pulse_at_super_nice_end` | Calibration |
 | `number.nice_o_meter_status_led_brightness` | LED brightness, 0-40% |
 | `number.nice_o_meter_led_night_start_hour`, `..._led_night_end_hour` | LED night hours |
-| `select.nice_o_meter_time_zone` | Time zone for the night hours |
+| `select.nice_o_meter_time_zone` | Time zone for the night hours and the daily reset |
+| `switch.nice_o_meter_daily_reset_to_ok`, `number.nice_o_meter_daily_reset_hour` | Resets niceness to 0 every day at that hour (off by default) |
 | `text.nice_o_meter_web_pin` | PIN for changes made on the gauge's web page |
 | `update.nice_o_meter_firmware_update` | Installs new releases |
 | `sensor.nice_o_meter_wi_fi_signal`, `..._uptime`, `..._firmware_version`, `..._ip_address` | Diagnostics |
