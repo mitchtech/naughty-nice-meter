@@ -13,7 +13,8 @@ Current state. Add `?full=1` to include the list of time zones.
 {
   "n": -3, "zone": "Naughty",
   "led": 20, "led_max": 40, "night_start": 22, "night_end": 7,
-  "pulse_coal": 2300, "pulse_center": 1500, "pulse_super": 650, "hold": false,
+  "pulse_coal": 2300, "pulse_center": 1500, "pulse_super": 650,
+  "reset_hour": 0, "daily_reset": false, "hold": false,
   "tz": "America/Los_Angeles", "clock": true, "epoch": 1795656425, "uptime": 31,
   "ha": true, "pin_set": false, "name": "Nice-O-Meter",
   "version": "2026.10.2", "release": "1.0.0"
@@ -27,6 +28,7 @@ Current state. Add `?full=1` to include the list of time zones.
 | `led`, `led_max` | Status LED brightness and its cap, in percent |
 | `night_start`, `night_end` | LED night hours, 0-23 (equal means no night mode) |
 | `pulse_*` | Calibration pulse widths in microseconds |
+| `daily_reset`, `reset_hour` | The daily reset to OK is on, and its hour, 0-23 |
 | `hold` | Assembly hold is on |
 | `tz` | Time zone (IANA name) |
 | `clock`, `epoch` | The clock is set, and the current UTC time |
@@ -44,7 +46,7 @@ The logbook, oldest first, up to 200 entries:
 ```
 
 `t` is a UTC epoch (0 if the clock was never set), `v` is the niceness, and `s` is the source:
-`0` Home Assistant or another API client, `1` the web page, `2` start-up. Back-to-back restarts
+`0` Home Assistant or another API client, `1` the web page, `2` start-up, `3` the daily reset. Back-to-back restarts
 with no change between them, such as the reboot every 15 minutes while the gauge waits for Wi-Fi
 setup, are logged once.
 
@@ -59,6 +61,8 @@ Form-encoded (`application/x-www-form-urlencoded`) fields `pin`, `key`, and `val
 | `zone` | `Coal`, `Naughty`, `OK`, `Nice`, or `Super Nice` (sets -8, -4, 0, 4, or 8) |
 | `led` | 0 to 40 |
 | `night_start`, `night_end` | 0 to 23 |
+| `daily_reset` | `1` or `0` |
+| `reset_hour` | 0 to 23 |
 | `tz` | One of the time zones from `/api/state?full=1` |
 | `pulse_coal`, `pulse_center`, `pulse_super` | 500 to 2500 |
 | `hold` | `1` or `0` |

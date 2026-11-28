@@ -18,7 +18,7 @@
 namespace esphome::nice_web {
 
 // Where a niceness change came from, as shown in the logbook.
-enum Source : uint8_t { SRC_OTHER = 0, SRC_WEB = 1, SRC_BOOT = 2 };
+enum Source : uint8_t { SRC_OTHER = 0, SRC_WEB = 1, SRC_BOOT = 2, SRC_RESET = 3 };
 
 // One logbook entry. t is a UTC epoch, or (bit 31 set) seconds of uptime recorded before
 // the clock was set; those are converted to epochs once the clock syncs.
@@ -51,6 +51,8 @@ class NiceWeb : public Component, public AsyncWebHandler {
   void set_pulse_center(number::Number *n) { this->pulse_center_ = n; }
   void set_pulse_super(number::Number *n) { this->pulse_super_ = n; }
   void set_assembly_hold(switch_::Switch *s) { this->hold_ = s; }
+  void set_daily_reset(switch_::Switch *s) { this->daily_reset_ = s; }
+  void set_reset_hour(number::Number *n) { this->reset_hour_ = n; }
   void set_pin_text(text::Text *t) { this->pin_text_ = t; }
   void set_timezone_select(select::Select *s) { this->tz_select_ = s; }
   void set_time(time::RealTimeClock *t) { this->time_ = t; }
@@ -92,6 +94,7 @@ class NiceWeb : public Component, public AsyncWebHandler {
   void add_entry_(int8_t v, uint8_t src);
   void build_state_();
   void apply_timezone_();
+  void check_daily_reset_();
 
   number::Number *niceness_{nullptr};
   select::Select *zone_{nullptr};
@@ -102,6 +105,8 @@ class NiceWeb : public Component, public AsyncWebHandler {
   number::Number *pulse_center_{nullptr};
   number::Number *pulse_super_{nullptr};
   switch_::Switch *hold_{nullptr};
+  switch_::Switch *daily_reset_{nullptr};
+  number::Number *reset_hour_{nullptr};
   text::Text *pin_text_{nullptr};
   select::Select *tz_select_{nullptr};
   time::RealTimeClock *time_{nullptr};
@@ -123,6 +128,7 @@ class NiceWeb : public Component, public AsyncWebHandler {
   uint8_t next_source_{SRC_OTHER};
   bool clock_synced_{false};
   bool log_dirty_{false};
+  int last_reset_key_{-1};  // day of year * 24 + hour of the last daily reset check that fired
   uint32_t last_state_ms_{0};
   uint32_t last_save_ms_{0};
   ESPPreferenceObject pref_;

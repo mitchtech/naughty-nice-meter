@@ -120,6 +120,12 @@ body.view .verdict .msg{font-size:1.3rem}
       <p class="note">The LED is off between those hours. Set both to the same hour to keep it on.</p>
     </details>
     <details>
+      <summary>Daily reset</summary>
+      <label>Reset to OK every day <input type="checkbox" id="daily_reset"></label>
+      <label>At <select id="reset_hour"></select></label>
+      <p class="note">At that hour (local time) the needle returns to 0, in OK. The gauge has to be on, with the time set, when the hour comes.</p>
+    </details>
+    <details>
       <summary>Calibration</summary>
       <label>Assembly hold <input type="checkbox" id="hold"></label>
       <label>Pulse at Coal end (us) <input type="number" id="pulse_coal" min="500" max="2500" step="5"></label>
@@ -160,7 +166,7 @@ const ZONES = [
   {name: "Super Nice", from: 6, to: 10, color: "#2e7d32", msg: "Top of the list. Santa is impressed."},
 ];
 const CENTER = {Coal: -8, Naughty: -4, OK: 0, Nice: 4, "Super Nice": 8};
-const SRC = ["Home Assistant", "Web", "Started"];
+const SRC = ["Home Assistant", "Web", "Started", "Daily reset"];
 const $ = (id) => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
 let state = null, pin = "", pending = null;
@@ -223,7 +229,7 @@ function setup() {
   document.querySelectorAll("[data-nudge]").forEach((b) => b.onclick = () => send("nudge", b.dataset.nudge));
   $("slider").oninput = () => { $("n-val").textContent = fmt(+$("slider").value); };
   $("slider").onchange = () => send("niceness", $("slider").value);
-  for (const id of ["night_start", "night_end"]) {
+  for (const id of ["night_start", "night_end", "reset_hour"]) {
     for (let h = 0; h < 24; h++) $(id).add(new Option(`${String(h).padStart(2, "0")}:00`, h));
     $(id).onchange = () => send(id, $(id).value);
   }
@@ -231,6 +237,7 @@ function setup() {
   $("led").oninput = () => { $("led-val").textContent = $("led").value + "%"; };
   $("led").onchange = () => send("led", $("led").value);
   $("hold").onchange = () => send("hold", $("hold").checked ? "1" : "0");
+  $("daily_reset").onchange = () => send("daily_reset", $("daily_reset").checked ? "1" : "0");
   for (const id of ["pulse_coal", "pulse_center", "pulse_super"]) $(id).onchange = () => send(id, $(id).value);
   $("unlock-form").onsubmit = (e) => {
     e.preventDefault();
@@ -318,7 +325,7 @@ function render(s) {
   $("nopin").classList.toggle("hide", s.pin_set);
   $("pin-clear").classList.toggle("hide", !s.pin_set);
   if (document.activeElement !== $("led")) { $("led").max = s.led_max; $("led").value = s.led; $("led-val").textContent = s.led + "%"; }
-  for (const id of ["night_start", "night_end", "pulse_coal", "pulse_center", "pulse_super"]) {
+  for (const id of ["night_start", "night_end", "reset_hour", "pulse_coal", "pulse_center", "pulse_super"]) {
     if (document.activeElement !== $(id) && s[id] !== null) $(id).value = s[id];
   }
   if (s.timezones) {
@@ -327,6 +334,7 @@ function render(s) {
   }
   if (document.activeElement !== $("tz")) $("tz").value = s.tz;
   $("hold").checked = s.hold;
+  $("daily_reset").checked = s.daily_reset;
   const up = s.uptime, d = Math.floor(up / 86400), h = Math.floor(up % 86400 / 3600), m = Math.floor(up % 3600 / 60);
   $("foot").textContent = (s.release ? `Nice-O-Meter ${s.release} - ` : "") + `ESPHome ${s.version} - up ${d ? d + "d " : ""}${h}h ${m}m` + (s.clock ? "" : " - clock not set yet");
 }

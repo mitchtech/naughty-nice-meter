@@ -126,6 +126,7 @@ void NiceWeb::loop() {
 
   if (now_ms - this->last_state_ms_ >= STATE_INTERVAL_MS) {
     this->last_state_ms_ = now_ms;
+    this->check_daily_reset_();
     this->build_state_();
   }
 
@@ -155,6 +156,27 @@ void NiceWeb::apply_timezone_() {
   ESP_LOGI(TAG, "Time zone set to %s", this->tz_select_->option_at(*index));
 }
 
+// With the daily reset on, niceness returns to 0 (OK) once when the local clock reaches the reset
+// hour. A gauge that is off or has no clock at that moment skips that day's reset.
+void NiceWeb::check_daily_reset_() {
+  if (!this->daily_reset_->state || std::isnan(this->reset_hour_->state))
+    return;
+  const ESPTime t = this->time_->now();
+  if (!t.is_valid() || t.hour != (int) this->reset_hour_->state || t.minute != 0)
+    return;
+  const int key = t.day_of_year * 24 + t.hour;
+  if (key == this->last_reset_key_)
+    return;
+  this->last_reset_key_ = key;
+  const float n = this->niceness_->state;
+  if (std::isnan(n) || lroundf(n) == 0)
+    return;
+  ESP_LOGI(TAG, "Daily reset: niceness %d to 0", (int) lroundf(n));
+  this->next_source_ = SRC_RESET;
+  this->set_number_(this->niceness_, 0);
+  this->next_source_ = SRC_OTHER;
+}
+
 void NiceWeb::build_state_() {
   std::string s = "{";
   s.reserve(512);
@@ -169,6 +191,10 @@ void NiceWeb::build_state_() {
   json_number(s, "pulse_coal", this->pulse_coal_->state);
   json_number(s, "pulse_center", this->pulse_center_->state);
   json_number(s, "pulse_super", this->pulse_super_->state);
+  json_number(s, "reset_hour", this->reset_hour_->state);
+  s += "\"daily_reset\":";
+  s += this->daily_reset_->state ? "true" : "false";
+  s += ',';
   s += "\"hold\":";
   s += this->hold_->state ? "true" : "false";
   s += ",\"tz\":\"";
@@ -394,7 +420,7 @@ void NiceWeb::handle_set_(AsyncWebServerRequest *request) {
     ok = this->zone_->index_of(value).has_value();
   } else if (key == "tz") {
     ok = this->tz_select_->index_of(value).has_value();
-  } else if (key == "hold") {
+  } else if (key == "hold" || key == "daily_reset") {
     ok = value == "1" || value == "0";
   } else if (key == "pin") {
     ok = value.empty() || valid_pin(value);
@@ -429,6 +455,8 @@ number::Number *NiceWeb::number_for_(const std::string &key) const {
     return this->pulse_center_;
   if (key == "pulse_super")
     return this->pulse_super_;
+  if (key == "reset_hour")
+    return this->reset_hour_;
   return nullptr;
 }
 
@@ -474,6 +502,12 @@ void NiceWeb::apply_(const std::string &key, const std::string &value) {
       this->hold_->turn_on();
     } else {
       this->hold_->turn_off();
+    }
+  } else if (key == "daily_reset") {
+    if (value == "1") {
+      this->daily_reset_->turn_on();
+    } else {
+      this->daily_reset_->turn_off();
     }
   } else if (key == "pin") {
     auto call = this->pin_text_->make_call();
