@@ -10,7 +10,7 @@ Z = up (0 = bottom of the housing). Each piece is turned into its print orientat
 Stack, front to back: front wall | needle + horn | dial face (slides down a slot from the top)
 | servo case top | servo tabs on two U-fins that stand off the back panel | ESP32 on the back panel.
 The face has a U-notch open at the bottom, so it slides past the servo gear boss without
-taking the needle off. Lift the cap (or roof), pull the face up, drop a new one in.
+taking the needle off. Lift the cap (or unscrew the roof), pull the face up, drop a new one in.
 
 group=body builds the housing, its color inlays, back panel, cap/roof, needle, stand (and spire).
 group=face builds the dial face as one STL per color, sharing coordinates: import them together
@@ -140,6 +140,7 @@ PARAMS = {
     "peg_s": 6.0,  # spire peg, square seen end-on, turned 45 degrees
     "peg_len": 10.0,
     "clear_peg": 0.2,
+    "roof_ear_w": 12.0,  # Whoville roof tabs that hang down the back over the top back-panel screws
     # Stand
     "tilt_deg": 15.0,
     "stand_lip": 6.0,
@@ -616,6 +617,15 @@ def cap(p, g):
         peg = Pos(g.peak_x, g.D / 2, (z0 + z1) / 2) * Rot(0, 0, 45) * Box(p.peg_s, p.peg_s, z1 - z0)
         hole_s = p.peg_s + 2 * p.clear_peg
         hole = Pos(g.peak_x, g.D / 2, (z0 + z1) / 2) * Rot(0, 0, 45) * Box(hole_s, hole_s, z1 - z0 + 2)
+        # two tabs hang down behind the back panel, 3 mm thick like the roof's rear overhang, and take
+        # the panel's top two screws (M3 x 12), so the roof screws down instead of sitting loose
+        s, r = p.boss_s, p.roof_ear_w / 2
+        zs = g.Ho - p.tongue_h - s / 2
+        ear = Pos(0, (zs + g.Ho + 1) / 2) * Rectangle(2 * r, g.Ho + 1 - zs) + Pos(0, zs) * Circle(r)
+        for sx in (-1, 1):
+            x = sx * (g.Ws / 2 - s / 2)
+            red = red + Pos(x, 0, 0) * slab(ear, g.D, g.D + 3)
+            red = red - Pos(x, g.D + 1.5, zs) * Rot(90, 0, 0) * Cylinder(p.screw_d / 2, 5)
         # separate pieces: printed together the snow would force a color swap on every layer
         return {"roof": red + peg, "roof_snow": white - hole}
     prof = Pos(0, p.cap_h / 2) * Rectangle(g.Wo, p.cap_h)

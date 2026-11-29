@@ -105,6 +105,7 @@
   "peg_s": 6.0,
   "peg_len": 10.0,
   "clear_peg": 0.2,
+  "roof_ear_w": 12.0,
   "tilt_deg": 15.0,
   "stand_lip": 6.0,
   "stand_wall": 3.0,

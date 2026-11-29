@@ -14,9 +14,10 @@ electronics [wiring.md](wiring.md).
 - ESP32 inside the case. Desk or shelf stand. 5-zone dial. Swappable dial face.
 - Two looks share one internal design: a vintage VU meter, and a "Whoville"-inspired one
   (stylistic only: lettering, colors, and shapes, no character likeness).
-- A smaller Whoville was added after the first full-size print turned out bigger than expected.
-  This repository publishes that small Whoville. `meter.py` still builds the full-size Whoville
-  and the VU look (`variant=vu`), but those are not published or maintained here.
+- The Whoville was scaled down to about 75% after the first print of the original design turned
+  out bigger than expected. That scaled Whoville is the only version this repository publishes.
+  `meter.py` can still build the original-scale Whoville and the VU look (`variant=vu`), but those
+  are not published or maintained here.
 
 ## How it works
 
@@ -38,7 +39,9 @@ panel | back panel.
   (VU: cap) holds it down.
 - **Back panel:** held by 4x M3 screws into heat-set inserts in the housing's corner bosses. It
   carries the servo fins, the ESP32 guide rails, the vents, and the USB cable hole.
-- **Roof:** friction fit on a tongue with a 45 degree back face (prints without support). The
+- **Roof:** sits on a tongue with a 45 degree back face (prints without support), and two 3 mm
+  tabs hang down behind the back panel and take its top two screws, so the roof is screwed down
+  with the panel instead of resting loose. The tabs print flat on the bed with the roof's back. The
   white snow cap is a separate piece glued on top (see "Why the snow cap is separate"). The spire
   plugs onto a square peg on the roof.
 - **Stand:** a tray tilted back 15 degrees with a 6 mm lip all around, a snowdrift across the
@@ -49,15 +52,15 @@ panel | back panel.
   The cable leaves through a 6.5 mm round hole low in the back panel, right of the servo, slipped
   in through a 5 mm slot from the panel's bottom edge. The housing floor closes the slot.
 
-### Small variant scaling
+### Scaling
 
-The small version is the Whoville with `needle_len=48` and `face_w=118` (about 75%). The dial
-(radii, labels, ticks) scales by `needle_len / 68`, and the house outline, roof, spire, and stand
-scale by the case width. At full size both scales are 1.0, so the full size is unchanged by this.
+The published Whoville is built with `needle_len=48` and `face_w=118` (about 75% of the original
+design). The dial (radii, labels, ticks) scales by `needle_len / 68`, and the house outline, roof,
+spire, and stand scale by the case width. At the original design's dimensions both scales are 1.0.
 The depth stays 47 mm because the servo, the ESP32, and its plugs need it, and the needle hub stays
-full size so it still covers the face notch.
+at its original size so it still covers the face notch.
 
-Key positions in the small Whoville (assembled coordinates: X right seen from the front, Z up from
+Key positions in the Whoville (assembled coordinates: X right seen from the front, Z up from
 the bottom of the housing):
 
 | Feature | Position |
@@ -110,7 +113,7 @@ In order:
    an 11 hour plate).
 5. USB power cable moved from the side notch to a slot in the back panel; WS2812 light-pipe status
    LED added at the top left.
-6. Small Whoville (about 75%) added after the full size printed bigger than expected.
+6. Whoville scaled to about 75% after the first print of the original design came out bigger than expected.
 7. "NICE" spacing: an extra gap between N and I only, tuned down twice to 0.08 x font size.
 8. Whoville center zone label changed from "MEH" to "OK" (the VU keeps MEH).
 9. Needle hub loosened: the first printed needle was very slightly too tight on the round hub of

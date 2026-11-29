@@ -63,12 +63,12 @@
     }
   },
   "bambu": {
-    "project": "whoville-small-face/coupon/p2s.3mf",
+    "project": "whoville-face/coupon/p2s.3mf",
     "machine": "Bambu Lab P2S 0.4 nozzle",
     "process": "0.20mm Standard @BBL P2S",
     "filament": "Bambu PETG Basic @BBL P2S 0.4 nozzle",
     "plate": "Textured PEI Plate",
-    "sliced": "whoville-small-face/coupon/p2s.gcode.3mf",
+    "sliced": "whoville-face/coupon/p2s.gcode.3mf",
     "plates": [
       {
         "plate": 1,

@@ -12,7 +12,7 @@ Printables, MakerWorld, and Thingiverse. `CLAUDE.md` is a link to this file.
 | `hardware/cad/multicolor.py` | Merges per-color STLs into the 5-plate Bambu project |
 | `hardware/tools/print_part.py` | Build tool (copy of the author's print-part skill) |
 | `hardware/build.sh` | Rebuilds every print output |
-| `hardware/whoville-small*/` | Build outputs: STL, 3MF, previews, reports, params |
+| `hardware/whoville*/` | Build outputs: STL, 3MF, previews, reports, params |
 | `firmware/nice-o-meter.yaml` | Public kit: no credentials, captive portal, Improv, API key provisioned by HA, 30-minute provisioning window, no API reboot timeout |
 | `firmware/core.yaml` | Shared gauge package (servo, zones, LED, night hours, time zone, PIN) |
 | `components/nice_web/` | ESPHome component: web page (`index.html`), Wi-Fi setup page (`setup.html`), JSON API, PIN, logbook |
