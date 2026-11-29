@@ -10,7 +10,8 @@ sets the needle to an angle, tilts the meter into its stand, and renders with py
 
     GRINCHED_FONT=/path/to/GrinchedRegular.otf uv run tools/render_previews.py [--niceness 4]
 
-Writes docs/images/render-front.png, render-three-quarter.png, and render-square.png.
+Writes docs/images/render-front.png, render-three-quarter.png, render-square.png, and render-cutout.png
+(three-quarter view with a transparent background, for the project site).
 """
 
 from __future__ import annotations
@@ -79,9 +80,10 @@ def to_mesh(shape, tmp: Path, i: int) -> pv.PolyData:
     return pv.read(str(f))
 
 
-def render(meshes, path: Path, view: str, size=(1600, 1200)):
+def render(meshes, path: Path, view: str, size=(1600, 1200), transparent=False):
     pl = pv.Plotter(off_screen=True, window_size=list(size), lighting="three lights")
-    pl.set_background("#d9e2e6", top="#f8fafb")
+    if not transparent:  # a gradient background disables pyvista's transparent screenshot
+        pl.set_background("#d9e2e6", top="#f8fafb")
     for mesh, col in meshes:
         pl.add_mesh(mesh, color=COLORS[col], smooth_shading=False, specular=0.1, ambient=0.35, diffuse=0.75)
     pl.enable_anti_aliasing("ssaa")
@@ -97,7 +99,7 @@ def render(meshes, path: Path, view: str, size=(1600, 1200)):
     pl.camera.view_angle = 18
     pl.reset_camera_clipping_range()
     pl.camera.zoom(1.0)
-    pl.screenshot(str(path), transparent_background=False)
+    pl.screenshot(str(path), transparent_background=transparent)
     pl.close()
 
 
@@ -116,7 +118,9 @@ def main():
     render(meshes, OUT / "render-front.png", "front")
     render(meshes, OUT / "render-three-quarter.png", "three-quarter")
     render(meshes, OUT / "render-square.png", "three-quarter", size=(1400, 1400))
-    for f in ("render-front.png", "render-three-quarter.png", "render-square.png"):
+    # No background, for the project site's hero on light and dark pages.
+    render(meshes, OUT / "render-cutout.png", "three-quarter", size=(1400, 1400), transparent=True)
+    for f in ("render-front.png", "render-three-quarter.png", "render-square.png", "render-cutout.png"):
         print(f"{f}: {(OUT / f).stat().st_size // 1024} KB")
 
 

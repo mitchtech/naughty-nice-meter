@@ -64,6 +64,28 @@
     return realFetch(input, init);
   };
 
+  // The project site's light/dark toggle: it posts {nomTheme: "light" | "dark"} to this frame, and
+  // the page's dark-mode rules are switched on or off to match. Without a message the page
+  // follows the device, as on a real gauge.
+  const original = new WeakMap();
+  function setTheme(theme) {
+    for (const sheet of document.styleSheets) {
+      let rules;
+      try { rules = sheet.cssRules; } catch (e) { continue; }
+      for (const rule of rules) {
+        if (!rule.media) continue;
+        if (!original.has(rule)) original.set(rule, rule.media.mediaText);
+        const text = original.get(rule);
+        if (!/prefers-color-scheme:\s*dark/.test(text)) continue;
+        rule.media.mediaText = theme === "dark" ? "all" : theme === "light" ? "not all" : text;
+      }
+    }
+    document.documentElement.style.colorScheme = theme === "dark" || theme === "light" ? theme : "";
+  }
+  window.addEventListener("message", function (e) {
+    if (e.origin === location.origin && e.data && e.data.nomTheme) setTheme(e.data.nomTheme);
+  });
+
   document.addEventListener("DOMContentLoaded", function () {
     const note = document.createElement("div");
     note.textContent = "Demo: this is the gauge's real web page running in your browser. Changes stay in this tab.";

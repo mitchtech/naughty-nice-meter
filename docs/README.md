@@ -51,7 +51,7 @@ below follow your GitHub theme.
 
 | File | What it is | Made by |
 |---|---|---|
-| `images/render-*.png` | Renders of the assembled meter | `tools/render_previews.py` |
+| `images/render-*.png` | Renders of the assembled meter; `render-cutout.png` has no background (site hero) | `tools/render_previews.py` |
 | `images/web-ui-desktop.png`, `-phone`, `-view`, `-settings` | The web page; `-dark` versions too | `tools/capture_media.py` |
 | `images/setup-wifi.png`, `setup-joining.png` | The Wi-Fi setup page; `-dark` versions too | `tools/capture_media.py` |
 | `images/needle-sweep.gif`, `needle-sweep-dark.gif` | The needle sweeping across the dial | `tools/capture_media.py` |
