@@ -90,16 +90,16 @@
     "roof": {
       "size_mm": [
         140.48,
-        55.041,
+        65.541,
         53.3
       ],
-      "volume_mm3": 144529.2,
-      "solid_g": 183.6,
-      "triangles": 428,
+      "volume_mm3": 145425.6,
+      "solid_g": 184.7,
+      "triangles": 1220,
       "watertight": true,
       "bodies": 1,
       "fits_bed": true,
-      "bed_contact_mm2": 2368.5,
+      "bed_contact_mm2": 2667.3,
       "overhang_mm2": 0.0,
       "ceiling_mm2": 0.0,
       "thin_mm2": 75.9,
@@ -230,19 +230,19 @@
     }
   ],
   "bambu": {
-    "project": "whoville-small/p2s.3mf",
+    "project": "whoville/p2s.3mf",
     "machine": "Bambu Lab P2S 0.4 nozzle",
     "process": "0.20mm Standard @BBL P2S",
     "filament": "Bambu PETG Basic @BBL P2S 0.4 nozzle",
     "plate": "Textured PEI Plate",
-    "sliced": "whoville-small/p2s.gcode.3mf",
+    "sliced": "whoville/p2s.gcode.3mf",
     "plates": [
       {
         "plate": 1,
         "layers": 266,
         "max_z_mm": 53.2,
-        "time": "5h 47m 38s",
-        "filament_g": "225.76"
+        "time": "5h 52m 8s",
+        "filament_g": "227.36"
       },
       {
         "plate": 2,

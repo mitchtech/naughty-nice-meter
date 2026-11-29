@@ -3,7 +3,7 @@
 # requires-python = ">=3.10,<3.13"
 # dependencies = ["build123d>=0.13", "pyvista>=0.44", "numpy>=1.26", "trimesh>=4.4"]
 # ///
-"""Render the assembled small Whoville Nice-O-Meter in its print colors, for the docs and listings.
+"""Render the assembled Whoville Nice-O-Meter in its print colors, for the docs and listings.
 
 Builds every piece from hardware/cad/meter.py in assembled coordinates (not print orientation),
 sets the needle to an angle, tilts the meter into its stand, and renders with pyvista.
@@ -39,7 +39,7 @@ def load_meter():
 
 
 def small_params(meter, font: str):
-    """The same values hardware/build.sh passes for the small Whoville."""
+    """The same values hardware/build.sh passes for the Whoville."""
     p = dict(meter.PARAMS)
     p.update(variant="whoville", needle_len=48.0, face_w=118.0, usb_exit="back", status_led=True,
              font_whoville=font)

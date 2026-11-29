@@ -3,12 +3,18 @@
 # site's listing id and URL below once published, so later runs update instead of duplicating.
 # Paths are relative to the repository root.
 
-title: Whoville Naughty-or-Nice Meter (Nice-O-Meter)
+title: Naughty-or-Nice Meter
 summary: >-
   A Grinch-inspired naughty-or-nice gauge: a servo swings a heart-tipped needle from COAL to
   SUPER NICE inside a lopsided storybook house. ESP32 with its own web page and Home Assistant
   support. Multicolor AMS project or single-color STLs.
+# Printables caps the summary at 120 characters.
+summary_short: >-
+  Whoville- and Grinch-inspired naughty-or-nice gauge: servo needle, ESP32 web page, Home
+  Assistant support.
 description: publish/description.md
+# Instructables build guide: text before the first "## " is the intro, each "## " is a step.
+guide: publish/guide.md
 license: cc-by-nc-sa-4.0
 disclaimer: Unofficial fan project, not affiliated with or endorsed by Dr. Seuss Enterprises.
 source_url: https://github.com/mitchtech/naughty-nice-meter
@@ -34,15 +40,15 @@ images:
   - docs/images/web-ui-desktop.png
   - docs/images/web-ui-phone.png
   - docs/images/wiring.png
-  - hardware/whoville-small/preview.png
-  - hardware/whoville-small-face/preview.png
+  - hardware/whoville/preview.png
+  - hardware/whoville-face/preview.png
 
 files:
-  multicolor: [hardware/whoville-small-multicolor/p2s.3mf]
-  single_color_projects: [hardware/whoville-small/p2s.3mf, hardware/whoville-small-face/p2s.3mf]
-  stl: [hardware/whoville-small/stl/*.stl, hardware/whoville-small-face/stl/*.stl]
-  coupon: [hardware/whoville-small/coupon/p2s.3mf, hardware/whoville-small/coupon/stl/*.stl]
-  step: [hardware/whoville-small/step/*.step, hardware/whoville-small-face/step/*.step]
+  multicolor: [hardware/whoville-multicolor/p2s.3mf]
+  single_color_projects: [hardware/whoville/p2s.3mf, hardware/whoville-face/p2s.3mf]
+  stl: [hardware/whoville/stl/*.stl, hardware/whoville-face/stl/*.stl]
+  coupon: [hardware/whoville/coupon/p2s.3mf, hardware/whoville/coupon/stl/*.stl]
+  step: [hardware/whoville/step/*.step, hardware/whoville-face/step/*.step]
 
 sites:
   printables:
@@ -53,12 +59,28 @@ sites:
   makerworld:
     category: Toys & Games
     # MakerWorld lists Bambu projects as print profiles; the multicolor project is the main one.
-    print_profile: hardware/whoville-small-multicolor/p2s.3mf
+    print_profile: hardware/whoville-multicolor/p2s.3mf
     files: [multicolor, single_color_projects, coupon]
     id: null
     url: null
   thingiverse:
     category: Toys & Games
     files: [stl, coupon, multicolor]
+    id: null
+    url: null
+  cults3d:
+    category: Gadget
+    files: [multicolor, stl, coupon]
+    id: null
+    url: null
+  thangs:
+    category: Toys & Games
+    files: [multicolor, stl, coupon, step]
+    id: null
+    url: null
+  instructables:
+    category: Circuits > Home Automation
+    # Attached to the guide; the step text and images come from `guide`.
+    files: [multicolor, coupon]
     id: null
     url: null

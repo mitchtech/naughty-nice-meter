@@ -1,6 +1,6 @@
 # Printing the Nice-O-Meter
 
-The printed parts of the small Whoville Naughty-or-Nice Meter: a lopsided storybook house with a
+The printed parts of the Whoville Naughty-or-Nice Meter: a lopsided storybook house with a
 candy-stripe bezel, a snowy crooked roof, a bent spire, a heart-tipped needle, and a snowdrift
 stand. Overall about **143 W x 190 H mm** with roof and spire, **47 mm** deep, with a 48 mm needle.
 
@@ -15,12 +15,12 @@ There are two ways to print it:
 
 | Path | What it is |
 |---|---|
-| `hardware/whoville-small-multicolor/p2s.3mf` | **The multicolor project.** 5 plates, colors assigned |
-| `hardware/whoville-small/stl/*.stl` | Body pieces: `housing`, `back_panel`, `roof`, `roof_snow`, `needle`, `spire`, `stand`, and the housing color inlays `housing_red`, `housing_white` |
-| `hardware/whoville-small-face/stl/*.stl` | Dial face: `face` (the whole plate in one color) and its inlays `face_black`, `face_red`, `face_green` |
-| `hardware/whoville-small/p2s.3mf`, `hardware/whoville-small-face/p2s.3mf` | Single-color Bambu projects, every piece on one plate |
+| `hardware/whoville-multicolor/p2s.3mf` | **The multicolor project.** 5 plates, colors assigned |
+| `hardware/whoville/stl/*.stl` | Body pieces: `housing`, `back_panel`, `roof`, `roof_snow`, `needle`, `spire`, `stand`, and the housing color inlays `housing_red`, `housing_white` |
+| `hardware/whoville-face/stl/*.stl` | Dial face: `face` (the whole plate in one color) and its inlays `face_black`, `face_red`, `face_green` |
+| `hardware/whoville/p2s.3mf`, `hardware/whoville-face/p2s.3mf` | Single-color Bambu projects, every piece on one plate |
 | `hardware/*/part.3mf` | Generic 3MF of the same pieces for other slicers |
-| `hardware/whoville-small/coupon/` | **Print this first.** A small test-fit piece |
+| `hardware/whoville/coupon/` | **Print this first.** A small test-fit piece |
 | `hardware/*/preview.png` | Views and cross sections of every piece. Red = overhang or ceiling, orange = wall under 0.8 mm |
 | `hardware/*/report.json` | Sizes, weights, warnings, dimension checks, and slice stats per piece |
 | `hardware/*/params.json`, `source.py` | The exact values and script used for each build |
@@ -40,24 +40,24 @@ supports. AMS slots:
 | 3 | red |
 | 4 | green |
 
-Open `hardware/whoville-small-multicolor/p2s.3mf` in Bambu Studio, click **Slice all**, then print
+Open `hardware/whoville-multicolor/p2s.3mf` in Bambu Studio, click **Slice all**, then print
 each plate.
 
 | Plate | Pieces | Colors | Time | Weight |
 |---|---|---|---|---|
 | 1 | housing | green, red and white candy stripes, white LED lens | 2h13m | 80.5 g |
 | 2 | dial face | white, black, red, green | 0h57m | 27.0 g |
-| 3 | roof, needle | red | 1h18m | 53.0 g |
+| 3 | roof, needle | red | 1h21m | 54.6 g |
 | 4 | back panel | green | 1h04m | 29.4 g |
 | 5 | stand, snow cap, spire | white | 2h40m | 95.3 g |
-| | **total** | | **~8h12m** | **~285 g** |
+| | **total** | | **~8h15m** | **~287 g** |
 
 The housing and the dial face print face-down. All their color changes happen in the first 3
 layers (5 at the LED lens), so purge waste stays small. Every other plate is one color.
 
 ## Single-color print
 
-Print each STL in `hardware/whoville-small/stl/` and `hardware/whoville-small-face/stl/face.stl`
+Print each STL in `hardware/whoville/stl/` and `hardware/whoville-face/stl/face.stl`
 in any filament, with the same settings. The inlay STLs (`housing_red`, `housing_white`,
 `face_black`, `face_red`, `face_green`) are only needed for a multicolor print: they are the
 stripes and letters, and they share coordinates with their base piece. With a single-color
@@ -72,7 +72,7 @@ filament swap does not reproduce them.
 
 ## Before the full print
 
-1. Print the coupon: `hardware/whoville-small/coupon/p2s.3mf`, about 37 minutes and 9 g. It holds a
+1. Print the coupon: `hardware/whoville/coupon/p2s.3mf`, about 37 minutes and 9 g. It holds a
    slice of the servo mount, the needle hub, and the face notch corner.
 2. Check that the servo tab holes line up with the pilot holes, the needle presses onto the horn,
    and the face notch clears the servo gear boss.

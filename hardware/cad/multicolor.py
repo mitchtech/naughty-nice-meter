@@ -8,10 +8,10 @@ Each multicolor piece (housing, face, roof) becomes ONE object whose color bodie
 their own filament, so it loads as a single object, not a pile of loose letters and stripes.
 Single-color pieces get their filament too. Every piece group goes on its own plate.
 
-    uv run hardware/cad/multicolor.py whoville --src whoville-small --slice
+    uv run hardware/cad/multicolor.py whoville --slice
 
-reads hardware/whoville-small/ and hardware/whoville-small-face/, writes
-hardware/whoville-small-multicolor/. --slice also slices to verify and reports per plate.
+reads hardware/whoville/ and hardware/whoville-face/, writes
+hardware/whoville-multicolor/. --slice also slices to verify and reports per plate.
 
 AMS slots: 1 white, 2 black, 3 red, 4 green (Bambu PETG Basic).
 """
@@ -29,7 +29,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import print_part as pp  # noqa: E402  (reuse its Bambu preset and slicing helpers)
 
-# Build folders (whoville-small/, whoville-small-face/, ...) sit in hardware/, beside cad/.
+# Build folders (whoville/, whoville-face/, ...) sit in hardware/, beside cad/.
 HERE = Path(__file__).resolve().parent.parent
 SLOTS = {"white": 1, "black": 2, "red": 3, "green": 4}
 COLORS = ["#FFFFFF", "#161616", "#C12E1F", "#00AE42"]
@@ -112,7 +112,7 @@ def finish_project(project: Path, variant: str) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("variant", choices=LAYOUT)
-    ap.add_argument("--src", help="build folder name if not the variant name, e.g. whoville-small "
+    ap.add_argument("--src", help="build folder name if not the variant name, e.g. whoville-test "
                                   "(reads <src>/ and <src>-face/, writes <src>-multicolor/)")
     ap.add_argument("--printer", default="p2s", choices=pp.PRINTERS)
     ap.add_argument("--slice", action="store_true")

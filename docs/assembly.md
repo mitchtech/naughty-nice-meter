@@ -11,7 +11,8 @@ About 30 minutes once the parts are printed. Flash the firmware first (see
 | 1 | ESP32 dev board, 38-pin DevKitC layout | Up to 56 x 29 mm, male headers |
 | 1 | Turnigy TG9e micro servo | With its stock single-arm horn, horn screw, and 2 tab screws |
 | 1 | WS2812 / NeoPixel breakout | One LED, up to 10 mm across, 3-pin plug (+, DIN, -) |
-| 4 | M3 x 8 mm button-head screws | Back panel. M3 x 6 also works; 10 mm is too long. |
+| 2 | M3 x 8 mm button-head screws | Bottom of the back panel. M3 x 6 also works; 10 mm is too long. |
+| 2 | M3 x 12 mm button-head screws | Top of the back panel, through the roof tabs. M3 x 10 also works. |
 | 4 | M3 heat-set inserts | Standard M3, about 4.6 mm OD x 5-5.7 mm long |
 | 3 | Female-to-female dupont jumpers | Servo to header, if the servo plug does not reach |
 | 1 | USB cable and 5 V, 1 A supply | Stays plugged in |
@@ -22,7 +23,8 @@ About 30 minutes once the parts are printed. Flash the firmware first (see
 **Screw details.** The back panel is 3 mm thick with a 6.2 mm counterbore 1.4 mm deep, so an
 M3 x 8 passes 1.6 mm of panel and reaches 6.4 mm into the 7 mm deep insert hole. A button head
 sits nearly flush; a socket-cap head stands about 1.6 mm proud. The insert holes are 4.0 mm
-across. For short, fat inserts (about 5 mm OD x 4 mm long), rebuild with `--set insert_d=4.2`
+across. The top two screws also pass the roof's 3 mm tabs, so an M3 x 12 reaches 6 mm into the
+insert hole (M3 x 10: 4 mm); M3 x 14 is too long. For short, fat inserts (about 5 mm OD x 4 mm long), rebuild with `--set insert_d=4.2`
 (this changes the housing).
 
 ## Steps
@@ -44,17 +46,19 @@ The order matters: the face goes in last, so the needle can be fitted with the s
    face slot, in the groove under the roof, and plug them onto GPIO25 (+), GPIO26 (DIN), and
    GPIO27 (-).
 7. Slide the panel into the back of the housing. The servo gear boss pokes through where the face
-   will go. Fasten with the 4 M3 screws.
+   will go. Fasten the bottom two corners with the M3 x 8 screws. The top two screws go in with
+   the roof.
 8. Drop the dial face into its slot from the top. The notch at its bottom straddles the gear boss.
 9. Center the servo: power the gauge and turn on **Assembly hold** (web page Settings >
    Calibration, or the Home Assistant switch). Fit the horn pointing straight up, screw it down,
    then press the needle over the horn. Turn Assembly hold off.
-10. Fit the roof (friction fit). The LED wires sit in the groove under it.
+10. Fit the roof, with its two tabs hanging down over the top corners of the back panel. The LED
+    wires sit in the groove under it. Fasten the tabs with the M3 x 12 screws.
 11. Drop the snow cap over the roof peg and glue it along the roof line with a few dots of CA
     glue. Plug the spire onto the peg.
 12. Set the meter in the stand. It leans back 15 degrees.
 
 Then calibrate the needle ends: see [calibration.md](calibration.md).
 
-**Swapping the face:** lift the roof, pull the face straight up, drop the new one in. The needle
+**Swapping the face:** unscrew the two top screws, lift the roof, pull the face straight up, drop the new one in. The needle
 stays on.

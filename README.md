@@ -49,7 +49,7 @@ it with its own web page, and Home Assistant can drive it too.
 | 1 | ESP32 dev board, 38-pin DevKitC layout (classic ESP32, male headers) |
 | 1 | Turnigy TG9e micro servo (SG90 class) with its horn and screws |
 | 1 | WS2812 / NeoPixel single-LED breakout with a 3-pin plug |
-| 4 | M3 x 8 mm button-head screws and 4 M3 heat-set inserts |
+| 4 | M3 button-head screws (2 x 8 mm, 2 x 12 mm) and 4 M3 heat-set inserts |
 | 1 | USB cable and 5 V, 1 A supply |
 | ~285 g | PETG: white, black, red, and green |
 
@@ -76,9 +76,9 @@ either shows up on both.
 
 ## Get the files
 
-- **Multicolor (AMS):** [`hardware/whoville-small-multicolor/p2s.3mf`](hardware/whoville-small-multicolor/p2s.3mf)
-- **Single-color STLs:** [`hardware/whoville-small/stl/`](hardware/whoville-small/stl/) and
-  [`hardware/whoville-small-face/stl/`](hardware/whoville-small-face/stl/)
+- **Multicolor (AMS):** [`hardware/whoville-multicolor/p2s.3mf`](hardware/whoville-multicolor/p2s.3mf)
+- **Single-color STLs:** [`hardware/whoville/stl/`](hardware/whoville/stl/) and
+  [`hardware/whoville-face/stl/`](hardware/whoville-face/stl/)
 - **STEP files:** in each [release](https://github.com/mitchtech/naughty-nice-meter/releases)
 - **Printables, MakerWorld, and Thingiverse:** links will be listed here once the models are published.
 

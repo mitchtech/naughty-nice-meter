@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rebuild every small Whoville print file from cad/meter.py.
+# Rebuild every Whoville print file from cad/meter.py.
 #
 # Needs: uv (https://docs.astral.sh/uv/), and Bambu Studio for the .3mf projects and slicing.
 # The dial lettering uses the "Grinched" font by Sharkshock (free for personal use,
@@ -25,16 +25,16 @@ fi
 # path would put the builder's user name into the published files.
 case "$FONT" in "$HOME"/*) FONT="~${FONT#"$HOME"}" ;; esac
 
-# Small Whoville: 75% of the full-size design, 48 mm needle, 118 mm face.
-SMALL="--set variant=whoville --set needle_len=48.0 --set face_w=118.0 --set font_whoville=$FONT"
+# The Whoville meter: 48 mm needle, 118 mm face (about 75% of the original design scale).
+WHO="--set variant=whoville --set needle_len=48.0 --set face_w=118.0 --set font_whoville=$FONT"
 
 # shellcheck disable=SC2086  # the option strings are meant to split
-uv run "$PP" "$METER" $SMALL --set usb_exit=back --set status_led=true -o "$OUT/whoville-small" --slice
+uv run "$PP" "$METER" $WHO --set usb_exit=back --set status_led=true -o "$OUT/whoville" --slice
 # shellcheck disable=SC2086
-uv run "$PP" "$METER" $SMALL --set group=face -o "$OUT/whoville-small-face" --slice
-uv run "$HW/cad/multicolor.py" whoville --src whoville-small --root "$OUT" --slice
+uv run "$PP" "$METER" $WHO --set group=face -o "$OUT/whoville-face" --slice
+uv run "$HW/cad/multicolor.py" whoville --root "$OUT" --slice
 
 # print_part.py records absolute project paths in report.json; keep them relative to $OUT so a
 # rebuild does not publish the builder's directory layout.
-find "$OUT/whoville-small" "$OUT/whoville-small-face" -name report.json -exec \
+find "$OUT/whoville" "$OUT/whoville-face" -name report.json -exec \
   perl -pi -e 's{"\Q'"$OUT"'\E/}{"}g' {} +
