@@ -18,14 +18,7 @@
     .w { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
     .sig { stroke: #ef8a17; } .pos { stroke: #c62828; } .neg { stroke: #5a3b23; } .dat { stroke: #2e7d32; }
     .ledbody { fill: #f4f4f4; stroke: #1d2321; }
-    @media (prefers-color-scheme: dark) {
-      .bg { fill: #121614; }
-      .label { fill: #eef2ef; }
-      .small { fill: #9aa6a1; }
-      .part { fill: #1b211f; stroke: #9aa6a1; }
-      .neg { stroke: #b07a4f; }
-      .ledbody { fill: #d8d8d8; }
-    }
+    
   </style>
   <rect class="bg" width="760" height="600" rx="12"/>
 

@@ -1,0 +1,14 @@
+flowchart TD
+    auto["Automations, dashboard<br/>buttons, voice assistants"] -->|"script.nice_o_meter_nudge"| pkg
+    subgraph HA["Home Assistant"]
+        pkg["Package: nudge script,<br/>nudge counters, score<br/>and time-in-zone sensors"]
+        integ["ESPHome integration"]
+        dash["Dashboard: Gauge view<br/>and Setup view"]
+    end
+    pkg -->|"number.set_value,<br/>clamped to -10..+10"| integ
+    integ <-->|"encrypted native API"| ents
+    subgraph Gauge["Nice-O-Meter"]
+        ents["Entities: niceness, zone,<br/>calibration, LED, time zone,<br/>daily reset, web PIN, update"]
+    end
+    integ -.->|"entity states"| dash
+    pkg -.->|"counts, history"| dash

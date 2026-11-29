@@ -4,6 +4,11 @@ The gauge works without Home Assistant. With it, every control and setting becom
 the gauge can be nudged from automations and voice, and a stand-alone dashboard adds charts,
 a scoreboard, and a logbook.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/home-assistant-dark.svg"><img src="diagrams/home-assistant.svg" alt="Home Assistant: automations call the nudge script, which sets the niceness through the ESPHome integration; the dashboard shows the entities and the package's counts and history" width="520"></picture>
+
+<!-- VIDEO: Home Assistant demo. Replace this picture with the video (see publish/media-plan.md). -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/video-home-assistant-dark.svg"><img src="diagrams/video-home-assistant.svg" alt="Home Assistant demo video, coming soon" width="420"></picture>
+
 ## 1. Add the gauge
 
 Once the gauge is on your Wi-Fi, Home Assistant discovers it: **Settings > Devices & services**
@@ -89,7 +94,10 @@ blocks in the file and list the user IDs.
 
 ## Automations
 
-Nudge on a schedule, from a button, or by voice:
+Every recipe below uses only the gauge's entities and the package's nudge script. Paste one into
+**Settings > Automations > Create automation > Edit in YAML**, or into `automations.yaml`.
+
+Nudge when something happens:
 
 ```yaml
 automation:
@@ -104,8 +112,86 @@ automation:
           delta: 1
 ```
 
+Super Nice on Christmas morning:
+
+```yaml
+automation:
+  - alias: Super Nice on Christmas morning
+    triggers:
+      - trigger: time
+        at: "06:00:00"
+    conditions:
+      - condition: template
+        value_template: "{{ now().month == 12 and now().day == 25 }}"
+    actions:
+      - action: select.select_option
+        target:
+          entity_id: select.nice_o_meter_zone
+        data:
+          option: Super Nice
+```
+
+A later daily reset at weekends (the reset itself is turned on under Settings > Daily reset):
+
+```yaml
+automation:
+  - alias: Nice-O-Meter reset hour, weekdays and weekends
+    triggers:
+      - trigger: time
+        at: "12:00:00"
+    actions:
+      - action: number.set_value
+        target:
+          entity_id: number.nice_o_meter_daily_reset_hour
+        data:
+          value: "{{ 9 if now().isoweekday() in (5, 6) else 0 }}"
+```
+
+It runs at noon, so the hour is set before the next midnight: 9:00 on Saturday and Sunday
+mornings, midnight otherwise.
+
+Tell someone when the needle reaches Coal:
+
+```yaml
+automation:
+  - alias: Nice-O-Meter hit Coal
+    triggers:
+      - trigger: state
+        entity_id: select.nice_o_meter_zone
+        to: Coal
+    actions:
+      - action: notify.notify
+        data:
+          message: "The Nice-O-Meter just hit COAL."
+```
+
+A dashboard button, for any card that takes a tap action:
+
+```yaml
+tap_action:
+  action: perform-action
+  perform_action: script.nice_o_meter_nudge
+  data:
+    delta: 1
+```
+
 Set a value directly with `number.set_value` on `number.nice_o_meter_niceness`, or a zone with
-`select.select_option` on `select.nice_o_meter_zone`.
+`select.select_option` on `select.nice_o_meter_zone`. Voice assistants can run the nudge script
+once it is exposed to Assist (**Settings > Voice assistants > Expose**).
+
+## More than one gauge
+
+Every kit gauge is named `nice-o-meter`, so two kit gauges on one network clash: both answer to
+`nice-o-meter.local`, and Home Assistant gives the second one `_2` entity IDs. To run one per
+child, build each from this repository with its own name before flashing:
+
+```sh
+esphome run firmware/nice-o-meter.yaml -s nice_web_source ../components \
+  -s device_name nice-o-meter-alex -s friendly_name "Alex's Nice-O-Meter"
+```
+
+The package and dashboard assume the default entity IDs (`number.nice_o_meter_niceness` and so
+on). For a second gauge, copy them and replace `nice_o_meter` with that gauge's entity prefix.
 
 ## Home Assistant and the web page together
 

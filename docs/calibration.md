@@ -5,6 +5,8 @@ gauge. They are saved on the device and survive restarts and firmware updates.
 
 Use the web page (**Settings > Calibration**) or the matching Home Assistant entities:
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/web-ui-settings-dark.png"><img src="images/web-ui-settings.png" alt="The Calibration section of the web page's Settings" width="300"></picture>
+
 | Setting | Default | What it sets |
 |---|---|---|
 | Pulse at center | 1500 us | Needle straight up (niceness 0) |
@@ -20,6 +22,8 @@ Each pulse setting moves the needle live while you change it.
    the scale.
 4. Do the same with **Pulse at Super Nice end**.
 5. Set Niceness to 0, +10, and -10 to check.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/dial-dark.svg"><img src="diagrams/dial.svg" alt="Dial: niceness -10 to +10 maps to -80 to +80 degrees; the dashed lines at plus or minus 84 degrees are where the needle meets the case" width="480"></picture>
 
 **Approach the ends slowly.** The needle clears the case to about +/-84 degrees and there are no
 end stops; driving past that can bend the needle or pop it off its press fit.

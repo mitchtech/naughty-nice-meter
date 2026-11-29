@@ -29,16 +29,24 @@ print_settings:
   infill_percent: 15
   supports: none
   plate: textured PEI
-  print_time: about 8 h 12 min (5 plates)
-  filament_g: 285
+  print_time: about 8 h 15 min (5 plates)
+  filament_g: 287
 
-# First image is the cover.
+# Videos, once recorded (see publish/media-plan.md): a YouTube URL works on every site; an .mp4
+# path is uploaded where the site takes video files. null means not made yet.
+videos:
+  demo: null
+  home_assistant: null
+
+# First image is the cover. Replace it with a photo of the real gauge once there is one.
 images:
   - docs/images/render-three-quarter.png
   - docs/images/render-front.png
   - docs/images/needle-sweep.gif
   - docs/images/web-ui-desktop.png
   - docs/images/web-ui-phone.png
+  - docs/images/web-ui-desktop-dark.png
+  - docs/images/web-ui-settings.png
   - docs/images/wiring.png
   - hardware/whoville/preview.png
   - hardware/whoville-face/preview.png

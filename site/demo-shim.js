@@ -10,7 +10,7 @@
   const boot = Date.now();
   const now = () => Math.floor(Date.now() / 1000);
   const state = {n: 4, led: 20, led_max: 40, night_start: 22, night_end: 7, pulse_coal: 2300,
-    pulse_center: 1450, pulse_super: 650, reset_hour: 0, daily_reset: false, hold: false, tz: "America/New_York", clock: true, ha: true,
+    pulse_center: 1500, pulse_super: 650, reset_hour: 0, daily_reset: false, hold: false, tz: "America/New_York", clock: true, ha: true,
     name: "Nice-O-Meter (demo)", version: "2026.10.2", release: "demo"};
   let pin = "";
   const log = [[-6.8, 0, 2], [-6.2, 2, 1], [-5.5, 3, 1], [-4.9, 4, 0], [-4.1, 2, 1], [-3.6, -1, 0],

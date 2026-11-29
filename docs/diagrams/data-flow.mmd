@@ -1,0 +1,25 @@
+flowchart TD
+    subgraph Sources["Where a change comes from"]
+        direction LR
+        web["Web page<br/>(PIN checked)"]
+        ha["Home Assistant,<br/>automations, voice"]
+        boot["Start-up<br/>(saved value)"]
+        reset["Daily reset"]
+    end
+    subgraph Gauge["On the gauge"]
+        n["Niceness<br/>-10 to +10"]
+        servo["Servo needle<br/>8 degrees per step"]
+        zone["Zone select<br/>Coal to Super Nice"]
+        led["Status LED<br/>zone color"]
+        logbook[("Logbook<br/>last 200 changes")]
+        flash[("Flash<br/>every 5 min and<br/>before a restart")]
+    end
+    web --> n
+    ha --> n
+    boot --> n
+    reset --> n
+    n --> servo
+    n --> zone
+    zone --> led
+    n --> logbook
+    logbook --> flash

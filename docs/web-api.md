@@ -5,6 +5,8 @@ open; changing needs the web PIN once one is set.
 
 Base URL: `http://nice-o-meter.local` (or the gauge's IP address).
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/web-change-dark.svg"><img src="diagrams/web-change.svg" alt="A change from the web page: the HTTP task checks the lockout, PIN, and value, then defers the change to the main loop, which moves the needle, logs it, and saves the logbook" width="640"></picture>
+
 ## `GET /api/state`
 
 Current state. Add `?full=1` to include the list of time zones.
@@ -79,6 +81,8 @@ curl -d "pin=1234&key=nudge&value=1" http://nice-o-meter.local/api/set
 | 401 | Missing or wrong PIN |
 | 409 | Locked for a minute after five wrong PINs |
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/pin-dark.svg"><img src="diagrams/pin.svg" alt="PIN states: no PIN, PIN set, and locked for a minute after five wrong PINs" width="380"></picture>
+
 ## `POST /update`
 
 ESPHome's firmware upload (multipart, field `update`), guarded by the PIN as a query parameter:
@@ -93,3 +97,42 @@ setup network.
 | `/view` | Read-only gauge for displays |
 
 While the setup network is up, every page is the Wi-Fi setup page, and the API is not served.
+
+## Examples
+
+Read the niceness and zone (needs `jq`):
+
+```sh
+curl -s http://nice-o-meter.local/api/state | jq '{n, zone}'
+```
+
+Nudge from a script, a cron job, or a Stream Deck button:
+
+```sh
+curl -fsS -d "pin=$NICE_PIN&key=nudge&value=1" http://nice-o-meter.local/api/set
+```
+
+Python, standard library only:
+
+```python
+import json, urllib.parse, urllib.request
+
+GAUGE = "http://nice-o-meter.local"
+
+def state():
+    with urllib.request.urlopen(f"{GAUGE}/api/state") as r:
+        return json.load(r)
+
+def set_value(key, value, pin=""):
+    data = urllib.parse.urlencode({"pin": pin, "key": key, "value": value}).encode()
+    urllib.request.urlopen(f"{GAUGE}/api/set", data=data).close()  # raises on 400, 401, 409
+
+set_value("zone", "Super Nice", pin="1234")
+print(state()["zone"])
+```
+
+A change is applied on the gauge's next loop, so a read straight after a `200` can still show
+the old value for a moment.
+
+Home Assistant users do not need this API: the gauge's entities do the same through the
+encrypted native API ([home-assistant.md](home-assistant.md)).

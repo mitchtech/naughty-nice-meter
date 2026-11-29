@@ -1,0 +1,35 @@
+name: Print or fit problem
+description: A part that does not print well or does not fit.
+labels: [print]
+body:
+  - type: markdown
+    attributes:
+      value: Check docs/printing.md (fit tuning) first. Did you print the test coupon?
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options: [Housing, Dial face, Back panel, Roof or snow cap, Needle, Spire, Stand, Test coupon]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens?
+      description: What you expected, what you got. Photos help most.
+    validations:
+      required: true
+  - type: input
+    id: printer
+    attributes:
+      label: Printer, nozzle, and filament
+      placeholder: Bambu P2S, 0.4 mm, PETG
+    validations:
+      required: true
+  - type: dropdown
+    id: files
+    attributes:
+      label: Which files?
+      options: [Multicolor 3MF, Single-color 3MF, STLs, Rebuilt from meter.py]
+    validations:
+      required: true

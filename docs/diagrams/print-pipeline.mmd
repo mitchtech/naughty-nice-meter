@@ -1,0 +1,11 @@
+flowchart TD
+    src["hardware/cad/meter.py<br/>every dimension in PARAMS"] --> build["hardware/build.sh<br/>(print_part.py, build123d)"]
+    build --> body["whoville/<br/>body STLs, 3MF,<br/>previews, reports"]
+    build --> face["whoville-face/<br/>dial face, one<br/>STL per color"]
+    build --> coupon["whoville/coupon/<br/>test-fit piece"]
+    body --> multi["hardware/cad/multicolor.py"]
+    face --> multi
+    multi --> proj["whoville-multicolor/p2s.3mf<br/>5 plates, AMS colors"]
+    proj --> slicer["Bambu Studio:<br/>Slice all, print"]
+    body --> rel["GitHub Release:<br/>stl.zip, step.zip"]
+    proj --> listings["Printables, MakerWorld,<br/>Thingiverse, and others"]

@@ -31,6 +31,8 @@ insert hole (M3 x 10: 4 mm); M3 x 14 is too long. For short, fat inserts (about 
 
 The order matters: the face goes in last, so the needle can be fitted with the servo centered.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/assembly-dark.svg"><img src="diagrams/assembly.svg" alt="Assembly order: back panel, wiring, closing up, finishing" width="620"></picture>
+
 1. Press the 4 heat-set inserts into the corner bosses inside the back of the housing.
 2. Screw the servo to the two U-shaped fins on the back panel: shaft facing forward (toward the
    dial), body hanging down, screws driven in from the front.

@@ -1,0 +1,11 @@
+flowchart TD
+    tick["Every half second"] --> on{"Daily reset<br/>to OK on?"}
+    on -->|"no"| skip["Nothing to do"]
+    on -->|"yes"| clock{"Clock set and<br/>local time is<br/>reset hour, :00?"}
+    clock -->|"no"| skip
+    clock -->|"yes"| once{"Already checked<br/>this hour today?"}
+    once -->|"yes"| skip
+    once -->|"no"| zero{"Niceness<br/>already 0?"}
+    zero -->|"yes"| skip
+    zero -->|"no"| reset["Set niceness to 0 (OK)"]
+    reset --> log["Logbook entry,<br/>source Daily reset"]

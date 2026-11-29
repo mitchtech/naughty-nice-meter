@@ -4,7 +4,7 @@ The Nice-O-Meter needs no soldering: the servo and the status LED plug straight 
 dev board's male header pins with their own connectors or female dupont jumpers. One USB cable
 powers everything.
 
-![Wiring diagram](diagrams/wiring.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/wiring-dark.svg"><img src="diagrams/wiring.svg" alt="Wiring: servo signal to GPIO13, + to 3V3, - to GND; LED + to GPIO25, data to GPIO26, - to GPIO27"></picture>
 
 ## Parts
 
@@ -59,6 +59,8 @@ GPIO13 still drives it. If the board resets when the needle moves, add a capacit
 - The LED wires run up and over the dial face through the groove under the roof.
 
 ## Dial geometry (for firmware changes)
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/dial-dark.svg"><img src="diagrams/dial.svg" alt="Dial: niceness -10 to +10 maps to -80 to +80 degrees, 8 degrees per step; zone boundaries at plus or minus 2 and 6; the needle clears about 84 degrees" width="560"></picture>
 
 | Zone | Needle angle | Niceness |
 |---|---|---|

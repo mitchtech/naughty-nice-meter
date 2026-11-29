@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 600" role="img" aria-labelledby="t d">
+  <title id="t">Nice-O-Meter wiring</title>
+  <desc id="d">ESP32 38-pin DevKitC left header. Servo signal to GPIO13, servo plus to 3V3, servo minus to GND.
+    WS2812 LED plug plus to GPIO25, data to GPIO26, minus to GPIO27.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .board { fill: #1f3b2c; stroke: #0f2417; stroke-width: 2; }
+    .module { fill: #b8bfc2; stroke: #7d8689; }
+    .usb { fill: #9aa3a6; stroke: #6b7376; }
+    .pin { fill: #d9b24a; stroke: #8a6d1d; }
+    .pin.used { fill: #ffd54a; stroke: #1d2321; stroke-width: 1.5; }
+    .pinlabel { font: 600 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #e9efe9; }
+    .pinlabel.used { fill: #ffffff; }
+    .label { font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1d2321; }
+    .small { font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5d6763; }
+    .part { fill: #fbf7f0; stroke: #1d2321; stroke-width: 1.5; }
+    .servo { fill: #2b5fa8; stroke: #173a6b; }
+    .w { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .sig { stroke: #ef8a17; } .pos { stroke: #c62828; } .neg { stroke: #5a3b23; } .dat { stroke: #2e7d32; }
+    .ledbody { fill: #f4f4f4; stroke: #1d2321; }
+    
+      .bg { fill: #121614; }
+      .label { fill: #eef2ef; }
+      .small { fill: #9aa6a1; }
+      .part { fill: #1b211f; stroke: #9aa6a1; }
+      .neg { stroke: #b07a4f; }
+      .ledbody { fill: #d8d8d8; }
+    
+  </style>
+  <rect class="bg" width="760" height="600" rx="12"/>
+
+  <!-- ESP32 board, antenna up, USB down -->
+  <rect class="board" x="430" y="40" width="230" height="520" rx="10"/>
+  <rect class="module" x="520" y="56" width="125" height="120" rx="4"/>
+  <text class="small" x="582" y="122" text-anchor="middle" style="fill:#3d4548">ESP32</text>
+  <rect class="usb" x="515" y="525" width="60" height="40" rx="4"/>
+  <text class="small" x="545" y="590" text-anchor="middle">USB to 5 V supply</text>
+
+  <!-- Left header: 19 pins, top to bottom -->
+  <g id="header">
+    <!-- y = 70 + i*25 -->
+    <circle class="pin used" cx="452" cy="70" r="7"/><text class="pinlabel used" x="466" y="75">3V3</text>
+    <circle class="pin" cx="452" cy="95" r="7"/><text class="pinlabel" x="466" y="100">EN</text>
+    <circle class="pin" cx="452" cy="120" r="7"/><text class="pinlabel" x="466" y="125">36</text>
+    <circle class="pin" cx="452" cy="145" r="7"/><text class="pinlabel" x="466" y="150">39</text>
+    <circle class="pin" cx="452" cy="170" r="7"/><text class="pinlabel" x="466" y="175">34</text>
+    <circle class="pin" cx="452" cy="195" r="7"/><text class="pinlabel" x="466" y="200">35</text>
+    <circle class="pin" cx="452" cy="220" r="7"/><text class="pinlabel" x="466" y="225">32</text>
+    <circle class="pin" cx="452" cy="245" r="7"/><text class="pinlabel" x="466" y="250">33</text>
+    <circle class="pin used" cx="452" cy="270" r="7"/><text class="pinlabel used" x="466" y="275">25</text>
+    <circle class="pin used" cx="452" cy="295" r="7"/><text class="pinlabel used" x="466" y="300">26</text>
+    <circle class="pin used" cx="452" cy="320" r="7"/><text class="pinlabel used" x="466" y="325">27</text>
+    <circle class="pin" cx="452" cy="345" r="7"/><text class="pinlabel" x="466" y="350">14</text>
+    <circle class="pin" cx="452" cy="370" r="7"/><text class="pinlabel" x="466" y="375">12</text>
+    <circle class="pin used" cx="452" cy="395" r="7"/><text class="pinlabel used" x="466" y="400">GND</text>
+    <circle class="pin used" cx="452" cy="420" r="7"/><text class="pinlabel used" x="466" y="425">13</text>
+    <circle class="pin" cx="452" cy="445" r="7"/><text class="pinlabel" x="466" y="450">SD2</text>
+    <circle class="pin" cx="452" cy="470" r="7"/><text class="pinlabel" x="466" y="475">SD3</text>
+    <circle class="pin" cx="452" cy="495" r="7"/><text class="pinlabel" x="466" y="500">CMD</text>
+    <circle class="pin" cx="452" cy="520" r="7"/><text class="pinlabel" x="466" y="525">5V</text>
+  </g>
+
+  <!-- WS2812 LED with a 3-pin plug straight onto 25/26/27 -->
+  <rect class="part" x="40" y="232" width="190" height="126" rx="8"/>
+  <text class="label" x="135" y="256" text-anchor="middle">WS2812 status LED</text>
+  <rect class="ledbody" x="70" y="272" width="44" height="44" rx="4"/>
+  <circle cx="92" cy="294" r="11" fill="#ffd54a" stroke="#1d2321"/>
+  <text class="small" x="150" y="276">+</text>
+  <text class="small" x="150" y="300">DIN</text>
+  <text class="small" x="150" y="324">-</text>
+  <path class="w pos" d="M190 271 L 445 270"/>
+  <path class="w dat" d="M190 295 L 445 295"/>
+  <path class="w neg" d="M190 319 L 445 320"/>
+  <text class="small" x="40" y="378">+ goes on 25: the plug fits both ways</text>
+
+  <!-- Servo -->
+  <rect class="part" x="40" y="400" width="190" height="130" rx="8"/>
+  <text class="label" x="135" y="424" text-anchor="middle">TG9e servo</text>
+  <rect class="servo" x="70" y="440" width="70" height="70" rx="6"/>
+  <circle cx="105" cy="458" r="9" fill="#ffffff" stroke="#173a6b"/>
+  <text class="small" x="150" y="462">signal</text>
+  <text class="small" x="150" y="486">+</text>
+  <text class="small" x="150" y="510">-</text>
+  <path class="w sig" d="M200 457 C 300 457, 330 420, 445 420"/>
+  <path class="w pos" d="M200 481 C 330 481, 330 70, 445 70"/>
+  <path class="w neg" d="M200 505 C 320 505, 330 395, 445 395"/>
+
+  <text class="label" x="40" y="60">Left header of a 38-pin ESP32 DevKitC</text>
+  <text class="small" x="40" y="84">Antenna at the top, USB at the bottom</text>
+  <text class="small" x="40" y="108">Servo + may move to 5V for more torque</text>
+</svg>

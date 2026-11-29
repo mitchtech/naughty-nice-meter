@@ -1,0 +1,18 @@
+flowchart TD
+    subgraph Panel["Back panel"]
+        direction LR
+        a1["1. Heat-set inserts<br/>into the housing"] --> a2["2. Servo onto<br/>the U-fins"] --> a3["3. ESP32 into<br/>its guide rails"] --> a4["4. USB cable<br/>through the hole"]
+    end
+    subgraph Wire["Wiring"]
+        direction LR
+        b5["5. Servo: GPIO13,<br/>3V3, GND"] --> b6["6. LED behind the lens,<br/>plug on GPIO25-27"]
+    end
+    subgraph Close["Closing up"]
+        direction LR
+        c7["7. Panel in,<br/>bottom M3 x 8"] --> c8["8. Dial face<br/>into its slot"] --> c9["9. Assembly hold,<br/>horn and needle"]
+    end
+    subgraph Finish["Finishing"]
+        direction LR
+        d10["10. Roof on,<br/>top M3 x 12"] --> d11["11. Snow cap<br/>and spire"] --> d12["12. Into the stand,<br/>then calibrate"]
+    end
+    Panel --> Wire --> Close --> Finish
