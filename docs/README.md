@@ -55,5 +55,6 @@ below follow your GitHub theme.
 | `images/web-ui-desktop.png`, `-phone`, `-view`, `-settings` | The web page; `-dark` versions too | `tools/capture_media.py` |
 | `images/setup-wifi.png`, `setup-joining.png` | The Wi-Fi setup page; `-dark` versions too | `tools/capture_media.py` |
 | `images/needle-sweep.gif`, `needle-sweep-dark.gif` | The needle sweeping across the dial | `tools/capture_media.py` |
+| `images/social-preview.png` | 1280 x 640 card for link previews and the GitHub social preview | rendered from `render-cutout.png` |
 | `images/wiring.png` | The wiring diagram as PNG, for sites that take no SVG | `tools/capture_media.py` |
 | `diagrams/video-*.svg` | Placeholders for the demo videos | [publish/media-plan.md](../publish/media-plan.md) |
