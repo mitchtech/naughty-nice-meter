@@ -1,0 +1,39 @@
+name: Build, firmware, or Home Assistant problem
+description: Flashing, Wi-Fi setup, the web page, the needle, the LED, or Home Assistant.
+labels: [firmware]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Check docs/troubleshooting.md first. Never paste your Wi-Fi password, API key, or web PIN.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Nice-O-Meter release
+      description: At the bottom of the web page, or the Firmware version entity in Home Assistant.
+      placeholder: "1.0.0"
+  - type: dropdown
+    id: flashed
+    attributes:
+      label: How was it flashed?
+      options: [Browser installer, ESPHome with the kit, ESPHome with my own config]
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: ESP32 board and servo
+      placeholder: 38-pin DevKitC, TG9e
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: ESPHome logs or browser console output, if you have them. Remove IP addresses if you like.
+      render: text

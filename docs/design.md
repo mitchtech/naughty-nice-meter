@@ -124,6 +124,8 @@ In order:
     servo, with its slot opening down to the panel's bottom edge. Raised just enough to clear the
     stand's back lip.
 12. Spire changed from green to white (snow) and moved to the stand and snow cap plate.
+13. Roof screwed down: two 3 mm tabs hang down behind the back panel and take its top two
+    screws (M3 x 12), instead of the roof resting loose on its tongue.
 
 ## Verification
 

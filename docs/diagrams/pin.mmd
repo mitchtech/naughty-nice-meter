@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> Unlocked: first boot
+    Unlocked: No PIN
+    Unlocked: anyone on the network<br/>can make changes
+    Protected: PIN set
+    Protected: viewing is open,<br/>changes need the PIN
+    Locked: Locked for 1 minute
+    Locked: every change gets 409
+    Unlocked --> Protected: choose a PIN<br/>(4 to 8 digits)
+    Protected --> Locked: 5 wrong PINs
+    Locked --> Protected: 1 minute passes
+    Protected --> Unlocked: hold BOOT 5 s, clear<br/>it in HA, or remove it

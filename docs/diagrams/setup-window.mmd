@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> Open: power on
+    Open: Setup open
+    Open: setup network (no Wi-Fi saved),<br/>Improv over USB, Home Assistant<br/>can add the gauge
+    Closed: Setup closed
+    Closed: web page and Home Assistant<br/>keep working
+    Open --> Closed: Wi-Fi and HA key<br/>both set (closes early)
+    Open --> Closed: 30 minutes pass
+    Closed --> Open: unplug, plug back in

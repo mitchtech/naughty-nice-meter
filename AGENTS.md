@@ -2,7 +2,8 @@
 
 The Whoville Naughty-or-Nice Meter: printed parts, ESPHome firmware with a built-in web page, a
 Home Assistant package and dashboard, documentation, the GitHub Pages site, and the listings on
-Printables, MakerWorld, and Thingiverse. `CLAUDE.md` is a link to this file.
+Printables, MakerWorld, Thingiverse, Cults3D, Thangs, and Instructables. `CLAUDE.md` is a link
+to this file.
 
 ## Layout
 
@@ -17,9 +18,13 @@ Printables, MakerWorld, and Thingiverse. `CLAUDE.md` is a link to this file.
 | `firmware/core.yaml` | Shared gauge package (servo, zones, LED, night hours, time zone, PIN) |
 | `components/nice_web/` | ESPHome component: web page (`index.html`), Wi-Fi setup page (`setup.html`), JSON API, PIN, logbook |
 | `home-assistant/` | Package and stand-alone dashboard |
-| `docs/` | Guides; `docs/diagrams/*.mmd` render to SVG; `docs/images/` holds renders and screenshots |
-| `tools/` | `web_ui_mock.py`, `capture_media.py`, `render_previews.py`, `render_diagrams.sh` |
-| `site/`, `publish/` | GitHub Pages site and listing source (when present) |
+| `docs/` | Guides, indexed in `docs/README.md` |
+| `docs/diagrams/` | `*.mmd` (Mermaid) and `src/*.svg` (hand-drawn, one dark `@media` block) render to `<name>.svg` and `<name>-dark.svg`. `video-*.svg` are video placeholders. |
+| `docs/images/` | Renders, web page and setup screenshots (each with a `-dark` twin), needle-sweep GIFs, `wiring.png` |
+| `tools/` | `web_ui_mock.py`, `capture_media.py`, `render_previews.py`, `render_diagrams.sh`, `build_site.py`, `check_privacy.sh` |
+| `site/` | GitHub Pages showcase. `tools/build_site.py` adds `docs/images`, `docs/diagrams`, the live demo (the real `index.html` plus `site/demo-shim.js`), and the release firmware |
+| `publish/` | `listing.yaml` (one source for every listing site), `description.md`, `guide.md` (Instructables), `media-plan.md` (photos and videos still to make) |
+| `.github/` | CI, release, and Pages workflows; issue forms; PR template; dependabot |
 
 ## Commands
 
@@ -27,13 +32,14 @@ Printables, MakerWorld, and Thingiverse. `CLAUDE.md` is a link to this file.
 |---|---|
 | Compile the firmware from this checkout | `esphome compile firmware/nice-o-meter.yaml -s nice_web_source ../components` |
 | Run the web page without hardware | `python3 tools/web_ui_mock.py` then open http://127.0.0.1:8765/ |
-| Regenerate screenshots and the GIF | `uv run tools/capture_media.py` (needs Chrome and ffmpeg) |
+| Regenerate screenshots and the GIFs, light and dark | `uv run tools/capture_media.py` (needs Chrome and ffmpeg) |
 | Regenerate model renders | `GRINCHED_FONT=... uv run tools/render_previews.py` |
-| Regenerate diagrams | `tools/render_diagrams.sh` (needs `mmdc`) |
+| Regenerate diagrams, light and dark | `tools/render_diagrams.sh` (needs `mmdc` and perl) |
+| Build the Pages site locally | `python3 tools/build_site.py` then `python3 -m http.server -d _site` |
 | Rebuild print files | `GRINCHED_FONT=... hardware/build.sh` (needs uv and Bambu Studio) |
 | Lint | `yamllint --strict -c .yamllint.yaml .` and `shellcheck hardware/build.sh` |
 | Privacy check (also in CI) | `tools/check_privacy.sh`: private IPs, home paths, 32-hex user IDs, tokens, keys |
-| Listing bundles | `publish/listing.yaml` is the source for Printables, MakerWorld, and Thingiverse; the author builds bundles from it with the maker-publish tool into `publish/out/` (gitignored) |
+| Listing bundles | `publish/listing.yaml` is the source for every listing site; the author builds bundles from it with the maker-publish tool into `publish/out/` (gitignored) |
 
 CI (`.github/workflows/ci.yml`) compiles the kit with ESPHome 2026.10.2 and runs both linters.
 
@@ -51,6 +57,10 @@ CI (`.github/workflows/ci.yml`) compiles the kit with ESPHome 2026.10.2 and runs
 - **Threading:** HTTP handlers run on the server task. Never touch entities there: validate, then
   `defer()` to the main loop. State and logbook reads go through the mutex-guarded snapshot.
 - **PIN:** an empty PIN means open until one is set. It also guards `POST /update`.
+- **Logbook sources** are part of the API: 0 Home Assistant or other, 1 Web, 2 start-up, 3 daily
+  reset. Add new ones at the end; never renumber.
+- **Daily reset** fires once, when the local clock reaches `reset_hour`:00 with the switch on and
+  the clock set, and only logs when niceness was not already 0. Off by default.
 - **Entity names** are part of the Home Assistant contract (`number.nice_o_meter_niceness` and so
   on). Renaming one breaks the package, the dashboard, and users' automations.
 - **Print files** come from `meter.py` only. Never hand-edit an STL or 3MF; change `PARAMS` and
@@ -65,4 +75,9 @@ CI (`.github/workflows/ci.yml`) compiles the kit with ESPHome 2026.10.2 and runs
   releases.
 - Code and configuration are MIT; models and renders are CC BY-NC-SA 4.0. Keep the fan-project
   disclaimer wherever the project is described publicly.
+- **Media:** every diagram and web-page screenshot ships in light and dark. Docs embed them with
+  `<picture><source media="(prefers-color-scheme: dark)" srcset="...-dark..."><img ...></picture>`.
+  Regenerate with the tools above; never hand-edit a rendered SVG, edit its `.mmd` or `src/` file.
+- When behavior changes, update the matching guide, `docs/web-api.md` for API changes, the mock
+  (`tools/web_ui_mock.py`) and demo shim (`site/demo-shim.js`) for new state keys, and CHANGELOG.
 - Branches are `mm/<what-changes>`, and pull requests are squash-merged.

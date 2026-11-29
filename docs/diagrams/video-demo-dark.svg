@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="t d">
+  <title id="t">The Nice-O-Meter in action (coming soon)</title>
+  <desc id="d">Placeholder for a video that is not published yet: The needle swings and the status LED follows the zone</desc>
+  <style>
+    .bg { fill: #fbf7f0; }
+    .frame { fill: none; stroke: #c9c1b4; stroke-width: 4; stroke-dasharray: 18 12; }
+    .disc { fill: #2e7d32; }
+    .play { fill: #ffffff; }
+    .title { font: 700 52px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1d2321; }
+    .sub { font: 30px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5d6763; }
+    .tag { font: 700 22px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #b3261e; letter-spacing: 3px; }
+    
+      .bg { fill: #1b211f; }
+      .frame { stroke: #3a4541; }
+      .disc { fill: #388e3c; }
+      .title { fill: #eef2ef; }
+      .sub { fill: #9aa6a1; }
+      .tag { fill: #ef5350; }
+    
+  </style>
+  <rect class="bg" width="1280" height="720" rx="28"/>
+  <rect class="frame" x="24" y="24" width="1232" height="672" rx="20"/>
+  <circle class="disc" cx="640" cy="290" r="92"/>
+  <path class="play" d="M612 238 L612 342 L700 290 Z"/>
+  <text class="tag" x="640" y="452" text-anchor="middle">VIDEO COMING SOON</text>
+  <text class="title" x="640" y="518" text-anchor="middle">The Nice-O-Meter in action</text>
+  <text class="sub" x="640" y="568" text-anchor="middle">The needle swings and the status LED follows the zone</text>
+</svg>

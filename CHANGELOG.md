@@ -11,3 +11,6 @@ First public release.
 - Public kit: Wi-Fi setup by USB or the gauge's own setup page on its setup network, Home Assistant
   adoption, release updates, and a 30-minute setup window after power-on.
 - Home Assistant package and stand-alone dashboard.
+- Documentation: guides for every step, a docs index, automation recipes, scripting examples,
+  and 14 diagrams; diagrams and web-page screenshots in light and dark.
+- Contributing guide, security policy, code of conduct, issue forms, and a pull request template.

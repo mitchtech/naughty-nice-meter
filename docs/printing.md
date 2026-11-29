@@ -101,6 +101,8 @@ and `board_*` only changes the back panel.
 
 ## Rebuilding from source
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/print-pipeline-dark.svg"><img src="diagrams/print-pipeline.svg" alt="Print pipeline: meter.py and build.sh make the body, face, and coupon builds; multicolor.py merges them into the 5-plate project; releases carry STL and STEP zips" width="480"></picture>
+
 Everything comes from one parametric [build123d](https://github.com/gumyr/build123d) script,
 `hardware/cad/meter.py`. To rebuild:
 

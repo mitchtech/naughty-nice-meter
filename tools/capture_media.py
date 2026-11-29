@@ -3,7 +3,8 @@
 # requires-python = ">=3.10"
 # dependencies = ["playwright>=1.48"]
 # ///
-"""Regenerate the web-interface screenshots and the needle-sweep GIF in docs/images/.
+"""Regenerate the web-interface screenshots and the needle-sweep GIF in docs/images/, each in a
+light and a dark (-dark) version.
 
 Starts tools/web_ui_mock.py, drives it with the installed Google Chrome (no browser download),
 and assembles the GIF with ffmpeg.
@@ -44,6 +45,58 @@ def sweep_values():
     return list(range(11)) + list(range(9, -11, -1)) + list(range(-9, 1))
 
 
+def capture(browser, scheme, suffix):
+    """Every page in one color scheme; file names get the suffix (dark: -dark)."""
+    def new_page(**kw):
+        return browser.new_page(color_scheme=scheme, **kw)
+
+    page = new_page(viewport={"width": 1100, "height": 900})
+    page.goto(BASE + "/")
+    page.wait_for_timeout(1500)
+    page.screenshot(path=OUT / f"web-ui-desktop{suffix}.png", full_page=True)
+    # Settings with every section open.
+    page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
+    page.locator("section.card", has=page.locator("h2", has_text="Settings")).screenshot(
+        path=OUT / f"web-ui-settings{suffix}.png")
+    page.close()
+
+    page = new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+    page.goto(BASE + "/")
+    page.wait_for_timeout(1500)
+    page.screenshot(path=OUT / f"web-ui-phone{suffix}.png")
+    page.close()
+
+    # Wi-Fi setup, as a phone sees it on the setup network: network list, then the hand-off.
+    page = new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+    page.goto(BASE + "/setup")
+    page.get_by_text("Whoville Home").click()
+    page.fill("#psk", "correct-horse-battery")
+    page.screenshot(path=OUT / f"setup-wifi{suffix}.png")
+    page.click("#go")
+    page.wait_for_selector("#done:not(.hide)")
+    page.screenshot(path=OUT / f"setup-joining{suffix}.png")
+    page.close()
+
+    page = new_page(viewport={"width": 1280, "height": 720})
+    page.goto(BASE + "/view")
+    page.wait_for_timeout(1500)
+    page.screenshot(path=OUT / f"web-ui-view{suffix}.png")
+
+    # Needle sweep: draw each frame without the CSS transition, so frames are exact.
+    page.set_viewport_size({"width": 720, "height": 560})
+    page.add_style_tag(content="#needle{transition:none!important} header,footer{display:none}")
+    card = page.locator("section.card").first
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, n in enumerate(sweep_values()):
+            page.evaluate("n => render(Object.assign({}, state, {n}))", n)
+            card.screenshot(path=f"{tmp}/f{i:03d}.png")
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "8", "-i", f"{tmp}/f%03d.png",
+                        "-vf", ("scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];"
+                                "[b][p]paletteuse=dither=bayer:bayer_scale=4"),
+                        "-loop", "0", str(OUT / f"needle-sweep{suffix}.gif")], check=True)
+    page.close()
+
+
 def main():
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg is required for the GIF")
@@ -54,58 +107,19 @@ def main():
         wait_for_server()
         with sync_playwright() as p:
             browser = p.chromium.launch(channel="chrome")
-
-            page = browser.new_page(viewport={"width": 1100, "height": 900})
-            page.goto(BASE + "/")
-            page.wait_for_timeout(1500)
-            page.screenshot(path=OUT / "web-ui-desktop.png", full_page=True)
-            page.close()
-
-            page = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
-            page.goto(BASE + "/")
-            page.wait_for_timeout(1500)
-            page.screenshot(path=OUT / "web-ui-phone.png")
-            page.close()
-
-            # Wi-Fi setup, as a phone sees it on the setup network: network list, then the hand-off.
-            page = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
-            page.goto(BASE + "/setup")
-            page.get_by_text("Whoville Home").click()
-            page.fill("#psk", "correct-horse-battery")
-            page.screenshot(path=OUT / "setup-wifi.png")
-            page.click("#go")
-            page.wait_for_selector("#done:not(.hide)")
-            page.screenshot(path=OUT / "setup-joining.png")
-            page.close()
-
+            for scheme, suffix in (("light", ""), ("dark", "-dark")):
+                capture(browser, scheme, suffix)
             # Wiring diagram as PNG, for listing sites that take no SVG.
             page = browser.new_page(viewport={"width": 760, "height": 600}, device_scale_factor=2)
             page.goto(BASE + "/repo/docs/diagrams/wiring.svg")
             page.screenshot(path=OUT / "wiring.png")
             page.close()
-
-            page = browser.new_page(viewport={"width": 1280, "height": 720})
-            page.goto(BASE + "/view")
-            page.wait_for_timeout(1500)
-            page.screenshot(path=OUT / "web-ui-view.png")
-
-            # Needle sweep: draw each frame without the CSS transition, so frames are exact.
-            page.set_viewport_size({"width": 720, "height": 560})
-            page.add_style_tag(content="#needle{transition:none!important} header,footer{display:none}")
-            card = page.locator("section.card").first
-            with tempfile.TemporaryDirectory() as tmp:
-                for i, n in enumerate(sweep_values()):
-                    page.evaluate("n => render(Object.assign({}, state, {n}))", n)
-                    card.screenshot(path=f"{tmp}/f{i:03d}.png")
-                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "8", "-i", f"{tmp}/f%03d.png",
-                                "-vf", ("scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];"
-                                        "[b][p]paletteuse=dither=bayer:bayer_scale=4"),
-                                "-loop", "0", str(OUT / "needle-sweep.gif")], check=True)
             browser.close()
     finally:
         mock.terminate()
-    for f in ("web-ui-desktop.png", "web-ui-phone.png", "web-ui-view.png", "setup-wifi.png", "setup-joining.png",
-              "wiring.png", "needle-sweep.gif"):
+    names = ["web-ui-desktop.png", "web-ui-settings.png", "web-ui-phone.png", "web-ui-view.png", "setup-wifi.png", "setup-joining.png",
+             "needle-sweep.gif"]
+    for f in names + [n.replace(".", "-dark.") for n in names] + ["wiring.png"]:
         print(f"{f}: {(OUT / f).stat().st_size // 1024} KB")
 
 

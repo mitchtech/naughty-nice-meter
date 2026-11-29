@@ -16,3 +16,7 @@
 | "Wrong PIN" and then "Too many wrong PINs" | Wait a minute. Forgot the PIN? Hold BOOT for 5 seconds, or change Web PIN in Home Assistant. |
 | The time-in-zone chart or season chart in Home Assistant is empty | The package's sensors start recording when installed; the season chart fills in day by day. |
 | The logbook says "Time unknown" | Those changes happened before the gauge reached internet time (NTP). Check that the gauge can reach the internet. |
+| The needle went back to OK overnight | That is the daily reset (logbook source "Daily reset"). Turn it off or change the hour under Settings > Daily reset. |
+| The daily reset didn't happen | It needs the clock (check that the logbook shows times, not "Time unknown"), the right time zone, and the gauge powered on at that hour. Nothing is logged when niceness was already 0. |
+| Two gauges fight over `nice-o-meter.local` | Each kit gauge has the same name. Build each with its own `device_name`; see [home-assistant.md](home-assistant.md#more-than-one-gauge). |
+| The web page shows "No PIN is set" | Nothing is wrong: the gauge is open until a PIN is chosen under Settings > PIN. |

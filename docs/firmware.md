@@ -66,13 +66,16 @@ setup page opens (or browse to `192.168.4.1`). Pick your network, enter its pass
 setup network closes as the gauge joins your Wi-Fi. The status LED pulses blue until it is
 connected, then shows the zone color.
 
-<img src="images/setup-wifi.png" alt="Choosing a network" width="300"> <img src="images/setup-joining.png" alt="After Connect" width="300">
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/setup-wifi-dark.png"><img src="images/setup-wifi.png" alt="Choosing a network" width="300"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/setup-joining-dark.png"><img src="images/setup-joining.png" alt="After Connect" width="300"></picture>
 
 Setup is open for **30 minutes after the gauge is powered on**. That window also covers adding the
 gauge to Home Assistant, and it closes early once both are done. Missed it? Unplug the gauge for a
 few seconds and plug it back in.
 
-![First-boot setup](diagrams/first-boot.svg)
+| First boot | Setup window |
+|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/first-boot-dark.svg"><img src="diagrams/first-boot.svg" alt="First boot: Wi-Fi from the browser over USB or from the setup network, then the web page and Home Assistant" width="360"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/setup-window-dark.svg"><img src="diagrams/setup-window.svg" alt="Setup window: open at power-on, closed after 30 minutes or once Wi-Fi and the Home Assistant key are both set, reopened by unplugging" width="360"></picture> |
 
 ## The web page
 
@@ -88,7 +91,11 @@ between subnets or VLANs).
 | Settings | LED brightness, night hours, time zone, daily reset, calibration, PIN, and firmware upload |
 | `/view` | The gauge alone, with no controls: for a TV, a tablet on the wall, or sharing |
 
-![Web page](images/web-ui-desktop.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/web-ui-desktop-dark.png"><img src="images/web-ui-desktop.png" alt="Web page: gauge, adjust controls, 7-day chart, logbook, and settings"></picture>
+
+The page follows the device's light or dark mode. Settings, with every section open:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/web-ui-settings-dark.png"><img src="images/web-ui-settings.png" alt="Settings: status LED and time, daily reset, calibration, PIN, and firmware update" width="360"></picture>
 
 ### The PIN
 
@@ -101,6 +108,8 @@ digits), which is checked on the device.
   Home Assistant.
 - The PIN travels over plain HTTP on your local network, so it keeps children honest rather than
   stopping a determined attacker.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/pin-dark.svg"><img src="diagrams/pin.svg" alt="PIN states: no PIN, PIN set, and locked for a minute after five wrong PINs" width="420"></picture>
 
 ### Firmware upload from the page
 
@@ -132,7 +141,7 @@ Night hours default to 22:00 to 07:00 and are set under Settings > Status LED an
 start and end to the same hour to keep the LED on all night. The clock comes from internet time
 (NTP), so night hours work without Home Assistant; pick your time zone in the same place.
 
-![LED states](diagrams/led-states.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/led-states-dark.svg"><img src="diagrams/led-states.svg" alt="LED states: blue pulse while Wi-Fi is down, zone color when connected, off at night" width="380"></picture>
 
 ## Daily reset
 
@@ -142,6 +151,11 @@ selected time zone, and the logbook shows it as "Daily reset". It is off until y
 gauge has to be on, with the time set, at that hour: a gauge that is unplugged then skips that
 day's reset. Pick an hour other than 2:00 where clocks change for daylight saving time.
 
+The hour is also a Home Assistant entity, so an automation can move it, for example later at
+weekends. If niceness is already 0 at that hour, nothing is logged.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/daily-reset-dark.svg"><img src="diagrams/daily-reset.svg" alt="Daily reset: every half second, if it is on, the clock is set, and it is the reset hour on the hour, set niceness to 0 once and log it" width="420"></picture>
+
 ## Home Assistant
 
 See [home-assistant.md](home-assistant.md). In short: Home Assistant discovers the gauge, and
@@ -149,10 +163,14 @@ every setting on the web page is also an entity.
 
 ## Saved state
 
-Niceness, calibration, brightness, night hours, time zone, PIN, and the logbook are stored in
-flash and survive restarts and updates. The logbook keeps the last 200 changes. It is saved every
+Niceness, calibration, brightness, night hours, time zone, daily reset and its hour, PIN, and the
+logbook are stored in flash and survive restarts and updates. The logbook keeps the last 200 changes. It is saved every
 5 minutes and before a restart or update, so pulling the plug can lose the last few minutes of
 entries.
+
+Each logbook entry records the new niceness, the time, and where the change came from:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="diagrams/data-flow-dark.svg"><img src="diagrams/data-flow.svg" alt="Data flow: the web page, Home Assistant, start-up, and the daily reset set the niceness, which drives the servo, zone, LED, and logbook; the logbook is saved to flash" width="520"></picture>
 
 ## Pins
 
