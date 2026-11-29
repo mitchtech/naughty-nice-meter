@@ -22,7 +22,7 @@ to this file.
 | `docs/diagrams/` | `*.mmd` (Mermaid) and `src/*.svg` (hand-drawn, one dark `@media` block) render to `<name>.svg` and `<name>-dark.svg`. `video-*.svg` are video placeholders. |
 | `docs/images/` | Renders, web page and setup screenshots (each with a `-dark` twin), needle-sweep GIFs, `wiring.png` |
 | `tools/` | `web_ui_mock.py`, `capture_media.py`, `render_previews.py`, `render_diagrams.sh`, `build_site.py`, `check_privacy.sh` |
-| `site/` | GitHub Pages showcase. `tools/build_site.py` adds `docs/images`, `docs/diagrams`, the live demo (the real `index.html` plus `site/demo-shim.js`), and the release firmware |
+| `site/` | GitHub Pages showcase (`index.html`, `style.css`, `site.js`). `tools/build_site.py` adds `docs/images`, `docs/diagrams`, the live demo (the real `index.html` plus `site/demo-shim.js`), and the release firmware. `img.themed` with `data-dark` swaps per theme; the theme toggle posts `{nomTheme}` to the demo frame, and the shim switches the page's dark `@media` rules |
 | `publish/` | `listing.yaml` (one source for every listing site), `description.md`, `guide.md` (Instructables), `media-plan.md` (photos and videos still to make) |
 | `.github/` | CI, release, and Pages workflows; issue forms; PR template; dependabot |
 
