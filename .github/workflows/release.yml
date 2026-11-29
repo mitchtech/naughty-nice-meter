@@ -44,7 +44,7 @@ jobs:
         run: |
           (cd "$DIR" && zip -r ../firmware.zip .)
           gh release upload "$TAG" firmware.zip "$DIR"/*.bin --clobber
-      - uses: actions/upload-artifact@v7.0.1
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: firmware
           path: ${{ steps.build.outputs.name }}
