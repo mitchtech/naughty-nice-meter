@@ -10,7 +10,7 @@ Z = up (0 = bottom of the housing). Each piece is turned into its print orientat
 Stack, front to back: front wall | needle + horn | dial face (slides down a slot from the top)
 | servo case top | servo tabs on two U-fins that stand off the back panel | ESP32 on the back panel.
 The face has a U-notch open at the bottom, so it slides past the servo gear boss without
-taking the needle off. Lift the cap (or roof), pull the face up, drop a new one in.
+taking the needle off. Lift the cap (or unscrew the roof), pull the face up, drop a new one in.
 
 group=body builds the housing, its color inlays, back panel, cap/roof, needle, stand (and spire).
 group=face builds the dial face as one STL per color, sharing coordinates: import them together
@@ -141,6 +141,8 @@ PARAMS = {
     "peg_len": 10.0,
     "clear_peg": 0.2,
     "roof_ear_w": 12.0,  # Whoville roof tabs that hang down the back over the top back-panel screws
+    "roof_plug_h": 1.2,  # plug on each tab that fills the panel's counterbore (shallower than cbore_h)
+    "clear_plug": 0.2,  # per side, plug in the counterbore
     # Stand
     "tilt_deg": 15.0,
     "stand_lip": 6.0,
@@ -618,14 +620,18 @@ def cap(p, g):
         hole_s = p.peg_s + 2 * p.clear_peg
         hole = Pos(g.peak_x, g.D / 2, (z0 + z1) / 2) * Rot(0, 0, 45) * Box(hole_s, hole_s, z1 - z0 + 2)
         # two tabs hang down behind the back panel, 3 mm thick like the roof's rear overhang, and take
-        # the panel's top two screws (M3 x 12), so the roof screws down instead of sitting loose
+        # the panel's top two screws (M3 x 12), so the roof screws down instead of sitting loose. A plug
+        # on each tab fills the panel's counterbore: the clamp is solid, and it locates the roof.
         s, r = p.boss_s, p.roof_ear_w / 2
         zs = g.Ho - p.tongue_h - s / 2
         ear = Pos(0, (zs + g.Ho + 1) / 2) * Rectangle(2 * r, g.Ho + 1 - zs) + Pos(0, zs) * Circle(r)
         for sx in (-1, 1):
             x = sx * (g.Ws / 2 - s / 2)
             red = red + Pos(x, 0, 0) * slab(ear, g.D, g.D + 3)
-            red = red - Pos(x, g.D + 1.5, zs) * Rot(90, 0, 0) * Cylinder(p.screw_d / 2, 5)
+            plug_r = p.cbore_d / 2 - p.clear_plug
+            red = red + Pos(x, g.D - p.roof_plug_h / 2 + 0.01, zs) * Rot(90, 0, 0) * \
+                Cylinder(plug_r, p.roof_plug_h + 0.02)
+            red = red - Pos(x, g.D + 1.5, zs) * Rot(90, 0, 0) * Cylinder(p.screw_d / 2, 8)
         # separate pieces: printed together the snow would force a color swap on every layer
         return {"roof": red + peg, "roof_snow": white - hole}
     prof = Pos(0, p.cap_h / 2) * Rectangle(g.Wo, p.cap_h)

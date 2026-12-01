@@ -45,7 +45,7 @@ each plate.
 
 | Plate | Pieces | Colors | Time | Weight |
 |---|---|---|---|---|
-| 1 | housing | green, red and white candy stripes, white LED lens | 2h13m | 80.5 g |
+| 1 | housing | green, red and white candy stripes, white LED lens | 2h13m | 80.4 g |
 | 2 | dial face | white, black, red, green | 0h57m | 27.0 g |
 | 3 | roof, needle | red | 1h21m | 54.6 g |
 | 4 | back panel | green | 1h04m | 29.4 g |

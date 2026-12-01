@@ -41,7 +41,9 @@ panel | back panel.
   carries the servo fins, the ESP32 guide rails, the vents, and the USB cable hole.
 - **Roof:** sits on a tongue with a 45 degree back face (prints without support), and two 3 mm
   tabs hang down behind the back panel and take its top two screws, so the roof is screwed down
-  with the panel instead of resting loose. The tabs print flat on the bed with the roof's back. The
+  with the panel instead of resting loose. A short plug on each tab fills the panel's screw
+  counterbore, so the clamp is solid plastic and the roof seats in the same place every time. The
+  tabs print flat on the bed with the roof's back, plugs up. The
   white snow cap is a separate piece glued on top (see "Why the snow cap is separate"). The spire
   plugs onto a square peg on the roof.
 - **Stand:** a tray tilted back 15 degrees with a 6 mm lip all around, a snowdrift across the

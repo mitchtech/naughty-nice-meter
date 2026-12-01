@@ -114,8 +114,9 @@ Details, including 5 V servo power: [docs/wiring.md](https://github.com/mitchtec
 
 ## Roof, Spire, and Stand
 
-1. Fit the roof, with its two tabs hanging down over the top corners of the back panel. The LED
-   wires sit in the groove under it. Fasten the tabs with the M3 x 12 screws.
+1. Fit the roof, with its two tabs hanging down over the top corners of the back panel and the
+   plugs on the tabs seated in the panel's screw counterbores. The LED wires sit in the groove
+   under it. Fasten the tabs with the M3 x 12 screws.
 2. Drop the snow cap over the roof peg and glue it along the roof line with a few dots of CA
    glue. Plug the spire onto the peg.
 3. Set the meter in the stand. It leans back 15 degrees. Add coins or steel shot to the ballast
