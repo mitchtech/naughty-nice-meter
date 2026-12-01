@@ -29,7 +29,10 @@ case "$FONT" in "$HOME"/*) FONT="~${FONT#"$HOME"}" ;; esac
 WHO="--set variant=whoville --set needle_len=48.0 --set face_w=118.0 --set font_whoville=$FONT"
 
 # shellcheck disable=SC2086  # the option strings are meant to split
-uv run "$PP" "$METER" $WHO --set usb_exit=back --set status_led=true -o "$OUT/whoville" --slice
+# Status LED centered in the green upper-left corner: equal distance (14.7 mm) to the left edge,
+# the housing top, and the candy-stripe band.
+uv run "$PP" "$METER" $WHO --set usb_exit=back --set status_led=true --set led_in=8.05 --set led_drop=10.67 \
+  -o "$OUT/whoville" --slice
 # shellcheck disable=SC2086
 uv run "$PP" "$METER" $WHO --set group=face -o "$OUT/whoville-face" --slice
 uv run "$HW/cad/multicolor.py" whoville --root "$OUT" --slice

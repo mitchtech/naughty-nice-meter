@@ -6,7 +6,7 @@
         99.471,
         47.3
       ],
-      "volume_mm3": 112504.4,
+      "volume_mm3": 112493.2,
       "solid_g": 142.9,
       "triangles": 7048,
       "watertight": true,
@@ -93,9 +93,9 @@
         65.541,
         53.3
       ],
-      "volume_mm3": 145425.6,
+      "volume_mm3": 145467.2,
       "solid_g": 184.7,
-      "triangles": 1220,
+      "triangles": 1724,
       "watertight": true,
       "bodies": 1,
       "fits_bed": true,
@@ -241,14 +241,14 @@
         "plate": 1,
         "layers": 266,
         "max_z_mm": 53.2,
-        "time": "5h 52m 8s",
-        "filament_g": "227.36"
+        "time": "5h 52m 22s",
+        "filament_g": "227.41"
       },
       {
         "plate": 2,
         "layers": 129,
         "max_z_mm": 25.8,
-        "time": "1h 9m 11s",
+        "time": "1h 9m 9s",
         "filament_g": "30.21"
       }
     ]

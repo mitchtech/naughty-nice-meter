@@ -43,7 +43,7 @@ def small_params(meter, font: str):
     """The same values hardware/build.sh passes for the Whoville."""
     p = dict(meter.PARAMS)
     p.update(variant="whoville", needle_len=48.0, face_w=118.0, usb_exit="back", status_led=True,
-             font_whoville=font)
+             led_in=8.05, led_drop=10.67, font_whoville=font)
     return type("P", (), p)
 
 

@@ -54,8 +54,9 @@ The order matters: the face goes in last, so the needle can be fitted with the s
 9. Center the servo: power the gauge and turn on **Assembly hold** (web page Settings >
    Calibration, or the Home Assistant switch). Fit the horn pointing straight up, screw it down,
    then press the needle over the horn. Turn Assembly hold off.
-10. Fit the roof, with its two tabs hanging down over the top corners of the back panel. The LED
-    wires sit in the groove under it. Fasten the tabs with the M3 x 12 screws.
+10. Fit the roof, with its two tabs hanging down over the top corners of the back panel and the
+    plugs on the tabs seated in the panel's screw counterbores. The LED wires sit in the groove
+    under it. Fasten the tabs with the M3 x 12 screws.
 11. Drop the snow cap over the roof peg and glue it along the roof line with a few dots of CA
     glue. Plug the spire onto the peg.
 12. Set the meter in the stand. It leans back 15 degrees.
