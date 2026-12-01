@@ -73,6 +73,8 @@ CI (`.github/workflows/ci.yml`) compiles the kit with ESPHome 2026.10.2 and runs
   and params files after a rebuild.
 - Never commit the Grinched font. Sliced G-code and STEP files stay out of git; STEP ships in
   releases.
+- The site uses Mountains of Christmas (Google Fonts, open license) for display text. Never load
+  Grinched on the site: its free license does not cover web fonts or redistribution.
 - Code and configuration are MIT; models and renders are CC BY-NC-SA 4.0. Keep the fan-project
   disclaimer wherever the project is described publicly.
 - **Media:** every diagram and web-page screenshot ships in light and dark. Docs embed them with
