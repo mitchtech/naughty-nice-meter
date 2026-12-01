@@ -17,7 +17,7 @@
   --halo: radial-gradient(closest-side, rgba(233, 169, 28, .28), rgba(233, 169, 28, 0));
   --stripe: repeating-linear-gradient(-45deg, var(--berry) 0 9px, #fff 9px 18px);
   --z1: #c62828; --z2: #ef6c00; --z3: #f9c74f; --z4: #8bc34a; --z5: #2e7d32;
-  --display: "Shantell Sans", "Comic Neue", ui-rounded, "Segoe Print", cursive;
+  --display: "Mountains of Christmas", "Comic Neue", ui-rounded, "Segoe Print", cursive;
   --body: "Fraunces", Georgia, "Times New Roman", serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
@@ -58,8 +58,8 @@ img { max-width: 100%; height: auto; display: block; }
 figure { margin: 0; }
 b { font-weight: 650; }
 h1, h2, h3 { font-family: var(--display); line-height: 1.08; margin: 0; }
-h2 { font-size: clamp(2rem, 4.4vw, 3.1rem); font-weight: 800; color: var(--berry); font-variation-settings: "BNCE" 40, "INFM" 40; }
-h3 { font-size: 1.18rem; font-weight: 700; font-variation-settings: "BNCE" 20; }
+h2 { font-size: clamp(2rem, 4.4vw, 3.1rem); font-weight: 800; color: var(--berry); }
+h3 { font-size: 1.18rem; font-weight: 700; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--pine); color: var(--on-pine); padding: 8px 14px; border-radius: 8px; }
 .skip:focus { top: 12px; }
@@ -106,7 +106,7 @@ main, .foot, .top { position: relative; z-index: 1; }
 .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px; background: var(--stripe); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
 .brand svg { width: 38px; height: 25px; }
-.brand span { font: 800 1.45rem var(--display); color: var(--pine); font-variation-settings: "BNCE" 60, "INFM" 60; }
+.brand span { font: 800 1.45rem var(--display); color: var(--pine); }
 .top nav { display: flex; gap: 4px; margin-left: auto; }
 .top nav a {
   color: var(--ink); text-decoration: none; font: 600 .95rem var(--display);
@@ -137,9 +137,9 @@ main, .foot, .top { position: relative; z-index: 1; }
 }
 h1 {
   font-size: clamp(2.7rem, 6.4vw, 5.1rem); font-weight: 800; color: var(--pine);
-  font-variation-settings: "BNCE" 80, "INFM" 70; letter-spacing: -.01em; margin-bottom: 18px;
+  letter-spacing: -.01em; margin-bottom: 18px;
 }
-.h1-small { display: block; font-size: .44em; color: var(--ink); font-weight: 600; letter-spacing: .02em; margin-bottom: 6px; font-variation-settings: "BNCE" 0, "INFM" 30; }
+.h1-small { display: block; font-size: .44em; color: var(--ink); font-weight: 600; letter-spacing: .02em; margin-bottom: 6px; }
 .wobble { display: inline-block; color: var(--berry); transform: rotate(-4deg) translateY(4px); }
 .lede { font-size: 1.18rem; color: var(--muted); max-width: 34em; margin: 0; }
 .lede b { font-family: var(--display); font-weight: 800; letter-spacing: .03em; }
@@ -313,7 +313,7 @@ figcaption { font: 500 .86rem var(--display); color: var(--muted); margin-top: 1
 .foot-grid { display: grid; grid-template-columns: 1.3fr 1fr 1.3fr; gap: 28px; padding-top: 44px; padding-bottom: 44px; font-size: .92rem; }
 .foot p { margin: .3em 0; }
 .foot a { color: #fff; }
-.foot-brand { font: 800 1.5rem var(--display); color: #9fd99a; font-variation-settings: "BNCE" 60; }
+.foot-brand { font: 800 1.5rem var(--display); color: #9fd99a; }
 
 /* Scroll gauge */
 .scroll-gauge {
