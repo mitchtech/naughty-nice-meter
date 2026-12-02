@@ -1,6 +1,8 @@
 name: Site
 
-# Redeploys the site when its content changes, reusing the firmware from the latest release.
+# Deploys the site with the firmware from the latest release: after each release build, when
+# the site's content changes on main, and on demand. It always runs from main, because the
+# github-pages environment does not accept deployments from tags.
 on:
   push:
     branches: [main]
@@ -10,25 +12,25 @@ on:
       - docs/diagrams/**
       - components/nice_web/index.html
       - tools/build_site.py
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     # GitHub Pages is not available for this repository while it is private.
-    if: ${{ !github.event.repository.private }}
+    if: >-
+      ${{ !github.event.repository.private &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Firmware from the latest release
@@ -45,5 +47,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: _site
+
+  # A separate job: deploy-pages can miss an artifact uploaded moments earlier in the same job
+  # (actions/deploy-pages#451).
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5.0.1
