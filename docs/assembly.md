@@ -59,7 +59,8 @@ The order matters: the face goes in last, so the needle can be fitted with the s
     under it. Fasten the tabs with the M3 x 12 screws.
 11. Drop the snow cap over the roof peg and glue it along the roof line with a few dots of CA
     glue. Plug the spire onto the peg.
-12. Set the meter in the stand. It leans back 15 degrees.
+12. Set the meter in the stand. It leans back 15 degrees. With the optional flat stand
+    (`hardware/whoville-stand-flat/`), it stands upright instead.
 
 Then calibrate the needle ends: see [calibration.md](calibration.md).
 

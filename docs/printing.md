@@ -17,6 +17,7 @@ There are two ways to print it:
 |---|---|
 | `hardware/whoville-multicolor/p2s.3mf` | **The multicolor project.** 5 plates, colors assigned |
 | `hardware/whoville/stl/*.stl` | Body pieces: `housing`, `back_panel`, `roof`, `roof_snow`, `needle`, `spire`, `stand`, and the housing color inlays `housing_red`, `housing_white` |
+| `hardware/whoville-stand-flat/` | **Optional flat stand.** The house stands upright in a low tray with the same snowbank across the front (16 mm tall, 44 min, 27 g, white) instead of leaning back in the tilted stand. Print it in place of `stand` |
 | `hardware/whoville-face/stl/*.stl` | Dial face: `face` (the whole plate in one color) and its inlays `face_black`, `face_red`, `face_green` |
 | `hardware/whoville/p2s.3mf`, `hardware/whoville-face/p2s.3mf` | Single-color Bambu projects, every piece on one plate |
 | `hardware/*/part.3mf` | Generic 3MF of the same pieces for other slicers |

@@ -1,0 +1,40 @@
+{
+  "pieces": {
+    "corner": {
+      "size_mm": [
+        30.3,
+        33.3,
+        12.829
+      ],
+      "volume_mm3": 4427.0,
+      "solid_g": 5.6,
+      "triangles": 124,
+      "watertight": true,
+      "bodies": 1,
+      "fits_bed": true,
+      "bed_contact_mm2": 932.2,
+      "overhang_mm2": 0.0,
+      "ceiling_mm2": 0.0,
+      "thin_mm2": 0.0,
+      "min_wall_mm": 0.102,
+      "warnings": []
+    }
+  },
+  "bambu": {
+    "project": "whoville-stand-flat/coupon/p2s.3mf",
+    "machine": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "filament": "Bambu PETG Basic @BBL P2S 0.4 nozzle",
+    "plate": "Textured PEI Plate",
+    "sliced": "whoville-stand-flat/coupon/p2s.gcode.3mf",
+    "plates": [
+      {
+        "plate": 1,
+        "layers": 64,
+        "max_z_mm": 12.8,
+        "time": "15m 12s",
+        "filament_g": "3.77"
+      }
+    ]
+  }
+}

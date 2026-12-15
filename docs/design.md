@@ -48,6 +48,9 @@ panel | back panel.
   plugs onto a square peg on the roof.
 - **Stand:** a tray tilted back 15 degrees with a 6 mm lip all around, a snowdrift across the
   front, and a ballast pocket underneath.
+- **Flat stand** (`stand_style=flat`, optional): the house upright in a 6 mm deep rounded tray on
+  a 2 mm floor, with the tilted stand's full snowbank across the front (`flat_bank` 5 mm deep). No
+  tilt and no ballast pocket.
 - **Status LED (`status_led=true`):** a socket behind a white light-pipe lens in the front wall,
   top left seen from the front. A groove under the roof tongue carries the 3 wires over the face.
 - **USB (`usb_exit=back`):** the board sits up and inboard to leave 40 mm of room for the plug.

@@ -35,9 +35,12 @@ uv run "$PP" "$METER" $WHO --set usb_exit=back --set status_led=true --set led_i
   -o "$OUT/whoville" --slice
 # shellcheck disable=SC2086
 uv run "$PP" "$METER" $WHO --set group=face -o "$OUT/whoville-face" --slice
+# Optional stand: the house upright in a low snow shoe, instead of tilted back in the snowdrift tray.
+# shellcheck disable=SC2086
+uv run "$PP" "$METER" $WHO --set group=stand --set stand_style=flat -o "$OUT/whoville-stand-flat" --slice
 uv run "$HW/cad/multicolor.py" whoville --root "$OUT" --slice
 
 # print_part.py records absolute project paths in report.json; keep them relative to $OUT so a
 # rebuild does not publish the builder's directory layout.
-find "$OUT/whoville" "$OUT/whoville-face" -name report.json -exec \
+find "$OUT/whoville" "$OUT/whoville-face" "$OUT/whoville-stand-flat" -name report.json -exec \
   perl -pi -e 's{"\Q'"$OUT"'\E/}{"}g' {} +
