@@ -13,6 +13,7 @@ The face has a U-notch open at the bottom, so it slides past the servo gear boss
 taking the needle off. Lift the cap (or unscrew the roof), pull the face up, drop a new one in.
 
 group=body builds the housing, its color inlays, back panel, cap/roof, needle, stand (and spire).
+group=stand builds only the stand (with stand_style=flat: the low upright shoe).
 group=face builds the dial face as one STL per color, sharing coordinates: import them together
 into Bambu Studio and answer "Yes" to "load as a single object with multiple parts".
 """
@@ -25,7 +26,7 @@ from build123d import (Align, Axis, Box, Circle, Cylinder, Keep, Plane, Polygon,
 
 PARAMS = {
     "variant": "vu",  # "vu" or "whoville"
-    "group": "body",  # "body" (housing and friends) or "face" (multicolor dial)
+    "group": "body",  # "body" (housing and friends), "face" (multicolor dial), or "stand" (stand only)
     # Turnigy TG9e (published SG90-class numbers; caliper yours and update)
     "servo_l": 23.0,  # body length along the mounting tabs
     "servo_w": 12.2,  # body width
@@ -150,6 +151,12 @@ PARAMS = {
     "stand_base": 12.0,  # minimum thickness under the tray at the back
     "ballast_h": 12.0,  # pocket under the housing for coins or steel shot
     "foot_chamfer": 0.4,
+    # Flat stand (stand_style=flat): the house stands upright in a low snowy shoe, no tilt or ballast
+    "stand_style": "drift",  # "drift": tilted tray with a snowdrift and ballast pocket; "flat": low upright shoe
+    "flat_base": 2.0,  # floor under the housing
+    "flat_lip": 4.0,  # wall height above the floor that grips the housing
+    "flat_r": 4.0,  # outer corner radius, seen from above
+    "flat_bank": 5.0,  # snowbank depth in front of the front wall (the tilted stand's drift, full height)
 }
 
 ZONES = [("COAL",), ("NAUGHTY",), ("MEH",), ("NICE",), ("SUPER", "NICE")]
@@ -702,7 +709,16 @@ def needle(p, g):
 # --------------------------------------------------------------------------- stand
 
 
+def drift_line(p, g, x0, x1):
+    """Top edge of the snowdrift across the stand's front, (x, height above the lip)."""
+    s, w = g.sx, p.stand_wall
+    return catmull([(x0 - w - 2, 0), (x0 + 10 * s, 9 * s), (x0 + 40 * s, 6 * s), (-20 * s, 13 * s),
+                    (10 * s, 7 * s), (40 * s, 11 * s), (x1 - 25 * s, 6 * s), (x1 + w + 2, 10 * s)], n=8)
+
+
 def stand(p, g):
+    if p.stand_style == "flat":
+        return stand_flat(p, g)
     c, w = p.clear_slide, p.stand_wall
     x0, x1 = foot_x(p, g)
     x0, x1 = x0 - c, x1 + c
@@ -710,10 +726,7 @@ def stand(p, g):
     deep = 80.0
     blk = box(x0 - w, x1 + w, y0 - w, y1 + w, -deep, p.stand_lip)
     if g.who:  # snowdrift across the front
-        s = g.sx
-        pts = catmull([(x0 - w - 2, 0), (x0 + 10 * s, 9 * s), (x0 + 40 * s, 6 * s), (-20 * s, 13 * s),
-                       (10 * s, 7 * s), (40 * s, 11 * s), (x1 - 25 * s, 6 * s), (x1 + w + 2, 10 * s)], n=8)
-        drift = poly([(x0 - w - 2, -deep)] + pts + [(x1 + w + 2, -deep)])
+        drift = poly([(x0 - w - 2, -deep)] + drift_line(p, g, x0, x1) + [(x1 + w + 2, -deep)])
         blk = blk + slab(drift, y0 - w - 5, y0 - w + 0.01, p.stand_lip)
     blk = blk - box(x0, x1, y0, y1, 0, p.stand_lip + 20)
     blk = blk - box(x0 + 15, x1 - 15, 6, g.D * 0.6, -p.ballast_h, 0.01)
@@ -724,6 +737,26 @@ def stand(p, g):
     return Pos(0, 0, -zt) * tilted
 
 
+def stand_flat(p, g):
+    """Upright stand: a shallow rounded tray with the tilted stand's snowbank across the front."""
+    c, w = p.clear_slide, p.stand_wall
+    x0, x1 = foot_x(p, g)
+    x0, x1 = x0 - c, x1 + c
+    y0, y1 = -c, g.D + c
+    top = p.flat_base + p.flat_lip
+    plan = Pos((x0 + x1) / 2, (y0 + y1) / 2) * RectangleRounded(x1 - x0 + 2 * w, y1 - y0 + 2 * w, p.flat_r)
+    blk = extrude(plan, top)
+    if g.who:  # snowbank from the floor up to the drift line, in front of and over the front wall
+        drift = poly([(x0 - w - 2, -top)] + drift_line(p, g, x0, x1) + [(x1 + w + 2, -top)])
+        blk = blk + slab(drift, y0 - w - p.flat_bank, y0 + 0.01, top)
+    blk = blk - box(x0, x1, y0, y1, p.flat_base, top + 20)
+    try:
+        blk = chamfer(blk.edges().group_by(Axis.Z)[0], p.foot_chamfer)
+    except ValueError:
+        pass
+    return blk
+
+
 # --------------------------------------------------------------------------- build
 
 
@@ -731,6 +764,8 @@ def build(p):
     g = G(p)
     if p.group == "face":
         return {k: to_front_down(v, g.F) for k, v in face_pieces(p, g).items()}
+    if p.group == "stand":
+        return {"stand": stand(p, g)}
     out = {k: to_front_down(v) for k, v in housing(p, g).items()}
     out["back_panel"] = to_back_down(back_panel(p, g), g.D)
     for k, v in cap(p, g).items():
@@ -750,6 +785,17 @@ def air(part, center, size):
 
 def expect(p, parts):
     g = G(p)
+    if p.group == "stand":
+        st, c, w = parts["stand"], p.clear_slide, p.stand_wall
+        x0, x1 = foot_x(p, g)
+        tx, ty = x1 - x0 + 2 * c, g.D + 2 * c
+        zl = (p.flat_base if p.stand_style == "flat" else 0) + 1.0  # just above the tray floor
+        if p.stand_style != "flat":
+            return {}
+        inner_x = air(st, ((x0 + x1) / 2, ty / 2 - c, zl), (tx + 2 * w - 0.4, 0.2, 0.2)).X
+        inner_y = air(st, ((x0 + x1) / 2, ty / 2 - c, zl), (0.2, ty + 2 * w - 0.4, 0.2)).Y
+        return {"stand.size_x": tx + 2 * w + 4, "stand.size_y": ty + 2 * w + p.flat_bank,
+                "tray_x": (inner_x, tx), "tray_y": (inner_y, ty)}
     if p.group == "face":
         f = parts["face"]
         # notch width, measured below the pivot (face printed front-down: Y' = -Z)
@@ -775,8 +821,12 @@ def expect(p, parts):
 
 
 def coupon(p):
-    """Servo mount slice of the back panel, the needle hub, and a corner of the face with the notch."""
+    """Servo mount slice of the back panel, the needle hub, and a corner of the face with the notch.
+    group=stand: the stand's front left corner, to test-fit the housing foot."""
     g = G(p)
+    if p.group == "stand":
+        x0 = foot_x(p, g)[0]
+        return {"corner": stand(p, g) & box(x0 - 20, x0 + 25, -20, 25, -1, 100)}
     bp = back_panel(p, g)
     mount = bp & box(-14, 14, g.Yfin - 1, g.D + 1, g.s_bot - p.fin_h - 4, g.s_top + p.fin_h + 4)
     nd = needle(p, g) & box(-12, 12, -50, 50, g.pz - p.needle_tail - 1, g.pz + 28)

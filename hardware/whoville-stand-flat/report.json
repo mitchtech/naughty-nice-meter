@@ -1,0 +1,70 @@
+{
+  "pieces": {
+    "stand": {
+      "size_mm": [
+        142.679,
+        58.9,
+        15.723
+      ],
+      "volume_mm3": 30894.9,
+      "solid_g": 39.2,
+      "triangles": 524,
+      "watertight": true,
+      "bodies": 1,
+      "fits_bed": true,
+      "bed_contact_mm2": 8033.8,
+      "overhang_mm2": 0.0,
+      "ceiling_mm2": 0.0,
+      "thin_mm2": 0.0,
+      "min_wall_mm": 0.102,
+      "warnings": []
+    }
+  },
+  "checks": [
+    {
+      "check": "stand.size_x",
+      "expected": 142.679,
+      "measured": 142.679,
+      "source": "mesh",
+      "ok": true
+    },
+    {
+      "check": "stand.size_y",
+      "expected": 58.9,
+      "measured": 58.9,
+      "source": "mesh",
+      "ok": true
+    },
+    {
+      "check": "tray_x",
+      "expected": 132.679,
+      "measured": 132.679,
+      "source": "script",
+      "ok": true
+    },
+    {
+      "check": "tray_y",
+      "expected": 47.9,
+      "measured": 47.9,
+      "source": "script",
+      "ok": true
+    }
+  ],
+  "bambu": {
+    "project": "whoville-stand-flat/p2s.3mf",
+    "machine": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "filament": "Bambu PETG Basic @BBL P2S 0.4 nozzle",
+    "plate": "Textured PEI Plate",
+    "sliced": "whoville-stand-flat/p2s.gcode.3mf",
+    "plates": [
+      {
+        "plate": 1,
+        "layers": 79,
+        "max_z_mm": 15.8,
+        "time": "43m 31s",
+        "filament_g": "26.88"
+      }
+    ]
+  }
+}
