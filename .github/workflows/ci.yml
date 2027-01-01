@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: esphome/build-action@v8.1.0
+      - uses: esphome/build-action@v8.2.0
         with:
           yaml-file: firmware/nice-o-meter.yaml
           version: 2026.10.2
