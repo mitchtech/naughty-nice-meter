@@ -44,7 +44,7 @@ jobs:
             echo "No release with firmware yet; the install button will wait for one."
           fi
       - run: python3 tools/build_site.py $FIRMWARE
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: _site
 
