@@ -26,7 +26,7 @@ jobs:
           core=$(sed -n 's/^  nice_web_source: github:\/\/mitchtech\/naughty-nice-meter@v\(.*\)$/\1/p' firmware/core.yaml)
           echo "tag $TAG, kit $kit, core $core"
           [ "$TAG" = "v$kit" ] && [ "$TAG" = "v$core" ]
-      - uses: esphome/build-action@v8.1.0
+      - uses: esphome/build-action@v8.2.0
         id: build
         with:
           yaml-file: firmware/nice-o-meter.yaml
